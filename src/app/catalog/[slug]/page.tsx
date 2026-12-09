@@ -9,6 +9,11 @@ import { CatalogFilters } from "@/components/catalog/catalog-filters";
 
 export const dynamic = "force-dynamic";
 
+const calcBanners: Record<string, { href: string; title: string; text: string }> = {
+  roofing: { href: "/calc/roof", title: "Калькулятор кровли", text: "покрытие, конёк, мембрана, саморезы и водосток по размерам дома" },
+  "dry-mixes": { href: "/calc/walls", title: "Калькулятор гипсокартона и штукатурки", text: "листы, профиль, крепёж, штукатурка и грунтовка по размерам стен" },
+};
+
 type Props = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -49,14 +54,14 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         / {category.name}
       </nav>
       <h1 className="mb-4 font-display text-[34px] font-semibold tracking-tight">{category.name}</h1>
-      {(parent ?? category).slug === "roofing" && (
+      {calcBanners[(parent ?? category).slug] && (
         <Link
-          href="/calc/roof"
+          href={calcBanners[(parent ?? category).slug].href}
           className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-signal/40 bg-signal/10 px-5 py-4 hover:border-signal"
         >
           <span>
-            <b className="font-semibold">Калькулятор кровли</b>
-            <span className="text-steel-500"> — покрытие, конёк, мембрана, саморезы и водосток по размерам дома</span>
+            <b className="font-semibold">{calcBanners[(parent ?? category).slug].title}</b>
+            <span className="text-steel-500"> — {calcBanners[(parent ?? category).slug].text}</span>
           </span>
           <span className="font-semibold text-signal-800">Рассчитать →</span>
         </Link>
