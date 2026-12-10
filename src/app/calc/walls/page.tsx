@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getSupabase } from "@/lib/supabase/server";
-import { WALL_SKUS, type WallProducts } from "@/lib/walls-calc";
+import { loadCalcProducts } from "@/lib/calc-products";
+import { WALL_SKUS } from "@/lib/walls-calc";
 import { WallsCalculator } from "@/components/calc/walls-calculator";
 
 export const metadata: Metadata = {
@@ -11,24 +11,8 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-async function loadProducts(): Promise<WallProducts> {
-  const supabase = await getSupabase();
-  if (!supabase) return {};
-  const { data, error } = await supabase.rpc("catalog_products_by_sku", { p_skus: Object.values(WALL_SKUS) });
-  if (error || !data) return {};
-  const bySku = new Map(
-    (data as { id: string; sku: string; name: string; unit: string; price_kzt: number | string }[]).map((r) => [r.sku, r]),
-  );
-  const out: WallProducts = {};
-  for (const [key, sku] of Object.entries(WALL_SKUS) as [keyof typeof WALL_SKUS, string][]) {
-    const r = bySku.get(sku);
-    if (r) out[key] = { id: r.id, name: r.name, unit: r.unit, priceKzt: Number(r.price_kzt) };
-  }
-  return out;
-}
-
 export default async function WallsCalcPage() {
-  const products = await loadProducts();
+  const products = await loadCalcProducts(WALL_SKUS);
   return (
     <div className="container flex flex-col gap-6 py-8">
       <div className="flex max-w-[760px] flex-col gap-2.5">

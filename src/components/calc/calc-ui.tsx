@@ -123,13 +123,14 @@ export function CalcResultPanel(props: {
                   )}
                   <div className="text-xs text-steel-500">{l.basis}</div>
                 </div>
-                <div className="flex shrink-0 items-baseline justify-between gap-3 text-sm sm:justify-end">
-                  <span className="whitespace-nowrap text-steel-500">
-                    {l.qty} {l.product?.unit ?? ""}
-                    {l.product && <> × {formatTenge(l.product.priceKzt)}</>}
-                  </span>
-                  <span className="w-28 whitespace-nowrap text-right font-semibold">{l.product ? formatTenge(lineSum(l)) : "—"}</span>
-                </div>
+                {l.product && (
+                  <div className="flex shrink-0 items-baseline justify-between gap-3 text-sm sm:justify-end">
+                    <span className="whitespace-nowrap text-steel-500">
+                      {l.qty.toLocaleString("ru-RU")} {l.product.unit} × {formatTenge(l.product.priceKzt)}
+                    </span>
+                    <span className="w-28 whitespace-nowrap text-right font-semibold">{formatTenge(lineSum(l))}</span>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

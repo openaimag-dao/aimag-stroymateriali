@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 const calcBanners: Record<string, { href: string; title: string; text: string }> = {
   roofing: { href: "/calc/roof", title: "Калькулятор кровли", text: "покрытие, конёк, мембрана, саморезы и водосток по размерам дома" },
+  metal: { href: "/calc/foundation", title: "Калькулятор фундамента", text: "бетон, цемент и арматура для ленты или плиты" },
   "dry-mixes": { href: "/calc/walls", title: "Калькулятор гипсокартона и штукатурки", text: "листы, профиль, крепёж, штукатурка и грунтовка по размерам стен" },
 };
 
