@@ -9,6 +9,8 @@ import { siteConfig } from "@/config/site";
 import { ReorderButton } from "@/components/cart/reorder-button";
 import { buildReorder, type CatalogProduct } from "@/lib/reorder";
 import { issueInvoice } from "./actions";
+import { submitReview } from "./review-actions";
+import { ReviewForm } from "@/components/account/review-form";
 
 export const metadata: Metadata = { title: "Коммерческое предложение" };
 export const dynamic = "force-dynamic";
@@ -32,6 +34,12 @@ export default async function QuotePage({ params, searchParams }: Props) {
     ? await supabase.from("products").select("id, name, unit, price_kzt, is_active").in("id", ids)
     : { data: [] };
   const reorder = buildReorder(doc.lines, (current ?? []) as CatalogProduct[]);
+
+  // отзыв — после доставки, один на заказ
+  const delivered = doc.order?.status === "delivered" ? doc.order : null;
+  const { data: review } = delivered && supabase
+    ? await supabase.from("reviews").select("status").eq("order_id", delivered.id).maybeSingle()
+    : { data: null };
 
   return (
     <div className="container flex flex-col gap-5 py-8">
@@ -71,6 +79,13 @@ export default async function QuotePage({ params, searchParams }: Props) {
         <p className="text-sm text-muted-foreground">
           При повторе не попадут в корзину — сняты с продажи: {reorder.unavailable.join(", ")}. Подберём замену по телефону{" "}
           <a href={siteConfig.phoneHref} className="font-semibold text-foreground">{siteConfig.phone}</a>.
+        </p>
+      )}
+
+      {delivered && !review && <ReviewForm action={submitReview.bind(null, delivered.id, doc.id)} />}
+      {review && (
+        <p className="text-sm text-steel-500">
+          {review.status === "approved" ? "Ваш отзыв опубликован на странице «О компании». Спасибо!" : "Спасибо за отзыв! Он появится на сайте после проверки."}
         </p>
       )}
 

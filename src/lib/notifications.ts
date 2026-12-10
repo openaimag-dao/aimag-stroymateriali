@@ -5,6 +5,9 @@ import { documentEmail, inviteEmail, orderStatusEmail, staffQuoteEmail, staffSpe
 import { isEmailConfigured, salesNotifyEmails, sendEmail, type Attachment } from "@/lib/email";
 import { pdfFileNames, renderInvoicePdf, renderQuotePdf } from "@/lib/pdf";
 import { getSupabase } from "@/lib/supabase/server";
+import { isTelegramConfigured, sendTelegram } from "@/lib/telegram";
+import { deliveryLabel } from "@/lib/documents";
+import { formatTenge } from "@/lib/money";
 
 import { siteUrl as publicSiteUrl } from "@/config/site";
 
@@ -52,17 +55,49 @@ export async function emailQuoteToBuyer(quoteId: string, extraTo: (string | null
   return (await sendEmail(to, documentEmail(emailInput(doc)), attachments)) ? "sent" : "failed";
 }
 
-/** Уведомление менеджеру о новом КП / счёте, без вложений. */
+/** Уведомление менеджеру о новом КП / счёте: письмо и Telegram (что настроено). */
 export async function notifyStaffAboutQuote(quoteId: string): Promise<void> {
-  if (!isEmailConfigured() || salesNotifyEmails.length === 0) return;
+  const email = isEmailConfigured() && salesNotifyEmails.length > 0;
+  if (!email && !isTelegramConfigured()) return;
   const doc = await getQuoteDoc(quoteId);
   if (!doc) return;
-  await sendEmail(salesNotifyEmails, staffQuoteEmail({ ...emailInput(doc), adminUrl: `${siteUrl()}/admin/quotes/${doc.id}` }));
+  const adminUrl = `${siteUrl()}/admin/quotes/${doc.id}`;
+  await Promise.all([
+    email ? sendEmail(salesNotifyEmails, staffQuoteEmail({ ...emailInput(doc), adminUrl })) : null,
+    sendTelegram({
+      title: doc.order?.invoice_number ? `Счёт № ${doc.order.invoice_number} (КП № ${doc.number})` : `Новое КП № ${doc.number}`,
+      lines: [
+        companyTitle(doc.company),
+        `Сумма: ${formatTenge(Math.round(doc.total_kzt))} с НДС`,
+        `Доставка: ${deliveryLabel[doc.delivery_method ?? "pickup"] ?? doc.delivery_method}${doc.delivery_city ? `, ${doc.delivery_city}` : ""}`,
+      ],
+      url: adminUrl,
+      urlLabel: "Открыть в админке",
+    }),
+  ]);
 }
 
 export async function notifyStaffAboutSpec(company: { name: string; legal_form: string | null }, fileName: string): Promise<void> {
-  if (!isEmailConfigured() || salesNotifyEmails.length === 0) return;
-  await sendEmail(salesNotifyEmails, staffSpecEmail({ companyTitle: companyTitle(company), fileName, adminUrl: `${siteUrl()}/admin/specs` }));
+  const email = isEmailConfigured() && salesNotifyEmails.length > 0;
+  await Promise.all([
+    email ? sendEmail(salesNotifyEmails, staffSpecEmail({ companyTitle: companyTitle(company), fileName, adminUrl: `${siteUrl()}/admin/specs` })) : null,
+    sendTelegram({
+      title: "Новая спецификация",
+      lines: [companyTitle(company), `Файл: ${fileName}`],
+      url: `${siteUrl()}/admin/specs`,
+      urlLabel: "Разобрать в админке",
+    }),
+  ]);
+}
+
+/** Новый отзыв ждёт модерации — только Telegram (письма для этого нет). */
+export async function notifyStaffAboutReview(r: { authorName: string; rating: number; body: string }): Promise<void> {
+  await sendTelegram({
+    title: `Новый отзыв: ${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}`,
+    lines: [r.authorName, r.body.length > 300 ? r.body.slice(0, 300) + "…" : r.body],
+    url: `${siteUrl()}/admin/reviews`,
+    urlLabel: "Проверить и опубликовать",
+  });
 }
 
 const roleLabel: Record<string, string> = { buyer: "закупщика", accountant: "бухгалтера" };

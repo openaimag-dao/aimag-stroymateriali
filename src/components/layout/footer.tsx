@@ -20,6 +20,8 @@ export function Footer() {
         </div>
         <nav aria-label="Нижнее меню" className="flex flex-col gap-2 text-[15px] text-white">
           <Link href="/catalog">Каталог</Link>
+          <Link href="/about">О компании и отзывы</Link>
+          <Link href="/calc">Калькуляторы</Link>
           <Link href="/spec">Загрузить спецификацию</Link>
           <Link href="/account">Кабинет компании</Link>
         </nav>
