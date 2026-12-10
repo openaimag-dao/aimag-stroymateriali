@@ -52,7 +52,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
   const setQty = useCallback((productId: string, qty: number) => {
-    setItems((prev) => prev.map((p) => (p.productId === productId ? { ...p, qty: Math.max(1, qty) } : p)));
+    setItems((prev) => prev.map((p) => (p.productId === productId ? { ...p, qty: Math.max(0.01, Math.round(qty * 1000) / 1000) } : p)));
   }, []);
   const remove = useCallback((productId: string) => setItems((prev) => prev.filter((p) => p.productId !== productId)), []);
   const clear = useCallback(() => setItems([]), []);

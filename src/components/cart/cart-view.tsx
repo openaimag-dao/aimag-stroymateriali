@@ -108,7 +108,8 @@ export function CartView({ status }: { status: CheckoutStatus }) {
                       <span className="sr-only">Количество, {i.unit}</span>
                       <input
                         type="number"
-                        min={1}
+                        min={0.01}
+                        step="any"
                         value={i.qty}
                         onChange={(e) => setQty(i.productId, Number(e.target.value) || 1)}
                         className="field w-24"

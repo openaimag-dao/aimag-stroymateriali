@@ -20,9 +20,10 @@ export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1 }: P
       <input
         id={inputId}
         type="number"
-        min={1}
+        min={0.01}
+        step="any"
         value={qty}
-        onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+        onChange={(e) => setQty(Math.max(0.01, Math.round((Number(e.target.value) || 1) * 1000) / 1000))}
         className="field w-24"
       />
       <button

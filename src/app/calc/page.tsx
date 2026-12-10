@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Home, PaintBucket } from "lucide-react";
+import { Construction, Home, PaintBucket } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Калькуляторы стройматериалов",
-  description: "Рассчитайте кровлю, гипсокартон и штукатурку по размерам объекта и положите список в корзину. Цены с НДС.",
+  description: "Рассчитайте кровлю, фундамент, гипсокартон и штукатурку по размерам объекта и положите список в корзину. Цены с НДС.",
   alternates: { canonical: "/calc" },
 };
 
 const calcs = [
   { href: "/calc/roof", title: "Кровля", text: "Металлочерепица или профнастил, конёк, мембрана, саморезы и водосток", Icon: Home },
+  { href: "/calc/foundation", title: "Фундамент", text: "Бетон, цемент, щебень, песок и арматура для ленты или плиты", Icon: Construction },
   { href: "/calc/walls", title: "Гипсокартон и штукатурка", text: "Листы ГКЛ/ГКЛВ, профиль, саморезы, дюбели, Ротбанд и грунтовка", Icon: PaintBucket },
 ];
 
