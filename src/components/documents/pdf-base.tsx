@@ -73,7 +73,7 @@ export function DocHeader({ seller }: { seller: DocSeller }) {
           <View style={s.brandRow}>
             <View style={s.brandMark} />
             <Text style={s.brand}>
-              AIMAG <Text style={s.brandSub}>Stroymateriali</Text>
+              AIMAG <Text style={s.brandSub}>Стройматериалы</Text>
             </Text>
           </View>
           <Text style={{ fontSize: 8, color: "#9CAEBF" }}>Стройматериалы оптом для ТОО и ИП</Text>

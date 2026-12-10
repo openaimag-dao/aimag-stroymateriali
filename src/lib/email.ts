@@ -7,7 +7,7 @@ import type { EmailContent } from "@/lib/email-templates";
  */
 export type Attachment = { filename: string; content: Buffer };
 
-export const emailFrom = process.env.EMAIL_FROM ?? "AIMAG Stroymateriali <sales@aimag.kz>";
+export const emailFrom = process.env.EMAIL_FROM ?? "AIMAG Стройматериалы <sales@aimag.kz>";
 /** Куда слать уведомления менеджеру; через запятую можно несколько адресов. */
 export const salesNotifyEmails = (process.env.SALES_NOTIFY_EMAIL ?? "")
   .split(",")

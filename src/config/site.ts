@@ -2,7 +2,7 @@
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aimag-stroymateriali.vercel.app").replace(/\/$/, "");
 
 export const siteConfig = {
-  name: "AIMAG Stroymateriali",
+  name: "AIMAG Стройматериалы",
   description:
     "Стройматериалы оптом для ТОО и ИП Казахстана: оптовые цены с НДС, КП и счёт за минуты, доставка 1–3 дня.",
   phone: "+7 705 615-17-17",
