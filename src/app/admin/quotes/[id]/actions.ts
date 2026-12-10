@@ -18,7 +18,7 @@ const back = (id: string, msg: string) => redirect(`/admin/quotes/${id}?msg=${en
 export async function updateQuote(quoteId: string, form: FormData) {
   const { supabase } = await requireStaff();
   const delivery = Number(String(form.get("delivery_kzt") ?? "0").replace(/\s/g, "").replace(",", "."));
-  const seller = String(form.get("seller") ?? "aimag");
+  const seller = String(form.get("seller") ?? "bereke");
   const { error } = await supabase.rpc("staff_update_quote", { p_quote_id: quoteId, p_delivery_kzt: delivery, p_seller_code: seller });
   revalidatePath(`/admin/quotes/${quoteId}`);
   back(quoteId, error ? text(error.message) : "КП обновлено");

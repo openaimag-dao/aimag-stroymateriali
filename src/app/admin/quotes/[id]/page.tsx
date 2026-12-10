@@ -16,7 +16,7 @@ export default async function AdminQuote({ params, searchParams }: Props) {
   if (!doc) notFound();
   const { data: q } = await supabase.from("quotes").select("sellers(code)").eq("id", id).maybeSingle();
   const sellerRel = q?.sellers as { code: string } | { code: string }[] | null | undefined;
-  const sellerCode = (Array.isArray(sellerRel) ? sellerRel[0]?.code : sellerRel?.code) ?? "aimag";
+  const sellerCode = (Array.isArray(sellerRel) ? sellerRel[0]?.code : sellerRel?.code) ?? "bereke";
   const order = doc.order;
 
   return (
@@ -58,8 +58,8 @@ export default async function AdminQuote({ params, searchParams }: Props) {
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               Продавец в документах
               <select name="seller" defaultValue={sellerCode} className="field w-52">
+                <option value="bereke">ИП Bereke</option>
                 <option value="aimag">ИП AIMAG</option>
-                <option value="bereke">ЖК Bereke</option>
               </select>
             </label>
             <button type="submit" className="btn-dark">Сохранить</button>
