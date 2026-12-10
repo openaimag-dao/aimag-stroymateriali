@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const calcs = [
   { href: "/calc/roof", title: "Кровля", text: "Металлочерепица или профнастил, конёк, мембрана, саморезы и водосток", Icon: Home },
   { href: "/calc/foundation", title: "Фундамент", text: "Бетон, цемент, щебень, песок и арматура для ленты или плиты", Icon: Construction },
-  { href: "/calc/walls", title: "Гипсокартон и штукатурка", text: "Листы ГКЛ/ГКЛВ, профиль, саморезы, дюбели, Ротбанд и грунтовка", Icon: PaintBucket },
+  { href: "/calc/walls", title: "Гипсокартон и штукатурка", text: "ГКЛ/ГКЛВ, профили ПП и ПН, подвесы, крепёж, шпаклёвка, серпянка, Ротбанд и грунтовка", Icon: PaintBucket },
 ];
 
 export default function CalcIndexPage() {
