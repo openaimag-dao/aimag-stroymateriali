@@ -15,6 +15,7 @@ export function WallsCalculator({ products }: { products: WallProducts }) {
   const [moisture, setMoisture] = useState(false);
   const [plaster, setPlaster] = useState(false);
   const [plasterMm, setPlasterMm] = useState("10");
+  const [finish, setFinish] = useState(false);
   const [primer, setPrimer] = useState(true);
 
   const input: WallsInput = {
@@ -26,6 +27,7 @@ export function WallsCalculator({ products }: { products: WallProducts }) {
     moisture,
     plaster,
     plasterMm: num(plasterMm),
+    finish,
     primer,
   };
   const error = validateWalls(input);
@@ -67,7 +69,8 @@ export function WallsCalculator({ products }: { products: WallProducts }) {
           )}
         </fieldset>
 
-        <fieldset className="border-t border-steel-100 pt-4">
+        <fieldset className="flex flex-col gap-3 border-t border-steel-100 pt-4">
+          <Toggle label="Финишная шпаклёвка под покраску" checked={finish} onChange={setFinish} />
           <Toggle label="Грунтовка перед отделкой" checked={primer} onChange={setPrimer} />
         </fieldset>
       </div>
@@ -76,7 +79,7 @@ export function WallsCalculator({ products }: { products: WallProducts }) {
         error={error}
         lines={result?.lines ?? []}
         warnings={result?.warnings ?? []}
-        emptyText="Отметьте, что посчитать: обшивку, штукатурку или грунтовку."
+        emptyText="Отметьте, что посчитать: обшивку, штукатурку, шпаклёвку или грунтовку."
         stats={
           result && (
             <span>
@@ -84,7 +87,7 @@ export function WallsCalculator({ products }: { products: WallProducts }) {
             </span>
           )
         }
-        footnote="Расчёт по типовым нормам Knauf: лист 1200×2500, 10% на подрезку, профиль через 600 мм, 17 саморезов на м², Ротбанд 8,5 кг/м² при слое 10 мм. Направляющий профиль, подвесы, сетку и шпаклёвку менеджер добавит по чертежу, оптовая цена — в КП."
+        footnote="Нормы Knauf (обшивка С 623): лист 1200×2500 +10%, ПП 60×27 — 2 м/м², ПН 28×27 — 0,7 м/м², подвесы 0,7 шт/м², 17 саморезов на м² на слой, Фуген 0,4–0,6 кг/м², серпянка 1,2 м/м²; Ротбанд 8,5 кг/м² при 10 мм; финишная шпаклёвка 1,2 кг/м². Точный раскрой и оптовая цена — в КП."
       />
     </div>
   );
