@@ -21,7 +21,7 @@ export async function GET() {
   const headers = [...Object.values(COLUMNS), ...attrNames];
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "AIMAG Stroymateriali";
+  wb.creator = "AIMAG Стройматериалы";
 
   const price = wb.addWorksheet("Прайс", { views: [{ state: "frozen", ySplit: 1 }] });
   price.addRow(headers);
