@@ -21,8 +21,8 @@ export default async function SellersPage({ searchParams }: Props) {
     <>
       <h1 className="font-display text-[28px] font-semibold">Реквизиты продавцов</h1>
       <p className="text-sm text-muted-foreground">
-        Подставляются в КП и счета. По умолчанию документы выходят от ИП AIMAG; для клиентов, где мешает статус в реестре Самрук-Казына,
-        переключите продавца на ЖК Bereke в карточке КП.
+        Подставляются в КП и счета. По умолчанию документы выходят от ИП Bereke. Для отдельного клиента продавца можно
+        переключить на ИП AIMAG в карточке КП.
       </p>
       {msg && <p role="status" className="rounded-lg bg-steel-100 p-3 text-sm">{msg}</p>}
 
