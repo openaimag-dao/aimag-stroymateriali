@@ -13,6 +13,12 @@ export const siteConfig = {
   vatPct: 16,
   quoteValidDays: 7,
   specResponseMinutes: 15,
+  /** Продавец для оферты и политики. Совпадает с продавцом по умолчанию в КП и счетах. */
+  legal: {
+    seller: "ИП Bereke",
+    sellerCity: "г. Шымкент",
+    updated: "2026-12-12",
+  },
 };
 
 /** Стартовые категории — совпадают с seed в supabase/migrations/0001_init.sql. */
