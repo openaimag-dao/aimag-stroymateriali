@@ -9,6 +9,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Для своего сервера в Казахстане (deploy/Dockerfile): NEXT_OUTPUT=standalone собирает
+  // самодостаточный server.js. На Vercel переменная не задана, сборка прежняя.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
   // спецификации до 20 МБ загружаются через Server Action (по умолчанию лимит 1 МБ)
   experimental: { serverActions: { bodySizeLimit: "21mb" } },
