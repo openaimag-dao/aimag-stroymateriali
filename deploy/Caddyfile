@@ -1,0 +1,10 @@
+# Сайт
+{$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+# API своей Supabase (вход, база, файлы) на поддомене, например api.aimag-stroy.kz
+{$API_DOMAIN} {
+	reverse_proxy host.docker.internal:8000
+}
