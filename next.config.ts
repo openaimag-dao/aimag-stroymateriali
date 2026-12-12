@@ -14,7 +14,15 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "21mb" } },
   // PDF КП и счетов: библиотека рендерится на сервере, шрифты Inter читаются с диска
   serverExternalPackages: ["@react-pdf/renderer"],
-  outputFileTracingIncludes: { "/api/documents/**": ["./src/assets/fonts/**"] },
+  // PDF собирается не только в /api/documents, но и в Server Actions корзины, кабинета,
+  // заявок и админки (письма с КП и счётом). pdfkit подгружает стандартные шрифты
+  // (Helvetica.cjs) динамически, поэтому трассировка их не видит: добавляем явно.
+  outputFileTracingIncludes: Object.fromEntries(
+    ["/api/documents/**", "/cart", "/account/**", "/spec", "/admin/**"].map((route) => [
+      route,
+      ["./src/assets/fonts/**", "./node_modules/pdfkit/js/standard-fonts/**", "./node_modules/pdfkit/js/data/**"],
+    ]),
+  ),
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
