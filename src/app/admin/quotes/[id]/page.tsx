@@ -4,7 +4,7 @@ import { requireStaff } from "@/lib/staff";
 import { deliveryLabel, formatDocDate, getQuoteDoc } from "@/lib/documents";
 import { formatTenge } from "@/lib/money";
 import { orderStatuses } from "@/lib/order-statuses";
-import { setOrderStatus, staffEmailQuote, staffIssueInvoice, updateQuote } from "./actions";
+import { setCompanyApproval, setOrderStatus, staffEmailQuote, staffIssueInvoice, updateQuote } from "./actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }> };
 
@@ -14,9 +14,11 @@ export default async function AdminQuote({ params, searchParams }: Props) {
   const { supabase } = await requireStaff();
   const doc = await getQuoteDoc(id);
   if (!doc) notFound();
-  const { data: q } = await supabase.from("quotes").select("sellers(code)").eq("id", id).maybeSingle();
+  const { data: q } = await supabase.from("quotes").select("company_id, sellers(code), companies(docs_approved)").eq("id", id).maybeSingle();
   const sellerRel = q?.sellers as { code: string } | { code: string }[] | null | undefined;
   const sellerCode = (Array.isArray(sellerRel) ? sellerRel[0]?.code : sellerRel?.code) ?? "aimag";
+  const companyRel = q?.companies as { docs_approved: boolean } | { docs_approved: boolean }[] | null | undefined;
+  const approved = Boolean((Array.isArray(companyRel) ? companyRel[0] : companyRel)?.docs_approved);
   const order = doc.order;
 
   return (
@@ -47,6 +49,17 @@ export default async function AdminQuote({ params, searchParams }: Props) {
       </section>
       {msg && <p role="status" className="rounded-lg bg-steel-100 p-3 text-sm">{msg}</p>}
 
+      {q && (
+        <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-[15px]">
+            Реквизиты и счета для этой компании: <strong>{approved ? "открыты" : "закрыты"}</strong>
+          </p>
+          <form action={setCompanyApproval.bind(null, doc.id, q.company_id as string, !approved)}>
+            <button type="submit" className={approved ? "btn-outline" : "btn-signal"}>{approved ? "Закрыть доступ" : "Открыть доступ"}</button>
+          </form>
+        </section>
+      )}
+
       {!order ? (
         <section className="card flex flex-col gap-4 p-5">
           <h2 className="text-lg font-semibold">До выставления счёта</h2>
@@ -59,7 +72,7 @@ export default async function AdminQuote({ params, searchParams }: Props) {
               Продавец в документах
               <select name="seller" defaultValue={sellerCode} className="field w-52">
                 <option value="aimag">ИП AIMAG</option>
-                <option value="bereke">ЖК Bereke</option>
+                <option value="bereke">ИП Bereke</option>
               </select>
             </label>
             <button type="submit" className="btn-dark">Сохранить</button>

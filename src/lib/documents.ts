@@ -59,12 +59,19 @@ export type QuoteDoc = {
   vat_kzt: number;
   company: DocCompany;
   seller: DocSeller;
+  /** Реквизиты продавца скрыты: компанию покупателя ещё не одобрил менеджер. */
+  restricted: boolean;
   lines: DocLine[];
   order: DocOrder | null;
   images?: { stamp?: PdfImage; signature?: PdfImage };
 };
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
+
+const hiddenSeller: DocSeller = {
+  name: "AIMAG Стройматериалы", bin: "", director: "", address: null, bank_name: null, bik: null, iban: null,
+  kbe: null, knp: "", phone: "", vat_payer: true, stamp_url: null, signature_url: null,
+};
 
 /** Loads a КП with everything a document needs. RLS limits it to the buyer's company and staff. */
 export async function getQuoteDoc(id: string): Promise<QuoteDoc | null> {
@@ -88,8 +95,9 @@ export async function getQuoteDoc(id: string): Promise<QuoteDoc | null> {
 
   const row = data as Record<string, unknown>;
   const company = one(row.companies as DocCompany | DocCompany[]);
-  const seller = one(row.sellers as DocSeller | DocSeller[]);
-  if (!company || !seller) return null;
+  const visible = one(row.sellers as DocSeller | DocSeller[]);
+  if (!company) return null;
+  const seller = visible ?? hiddenSeller;
 
   const lines = ((row.quote_items as DocLine[]) ?? [])
     .map((l) => ({ ...l, qty: Number(l.qty), price_kzt: Number(l.price_kzt) }))
@@ -109,6 +117,7 @@ export async function getQuoteDoc(id: string): Promise<QuoteDoc | null> {
     vat_kzt: Number(row.vat_kzt),
     company,
     seller,
+    restricted: !visible,
     lines,
     order: normalizeOrder(one(row.orders as DocOrder | DocOrder[])),
   };
@@ -120,7 +129,7 @@ function normalizeOrder(o: DocOrder | null): DocOrder | null {
 
 /**
  * Stamp and signature bytes for the PDF. The bucket is private; the visitor's own session reads them
- * (any signed-in user may), and the image is embedded into the PDF rather than linked.
+ * (staff only, so buyers get the PDF without stamp and signature), and the image is embedded into the PDF rather than linked.
  */
 export async function loadSellerImages(seller: DocSeller): Promise<NonNullable<QuoteDoc["images"]>> {
   const supabase = await getSupabase();
@@ -179,4 +188,5 @@ const ERRORS: Record<string, string> = {
   quote_expired: "Срок действия КП истёк. Сформируйте новое КП из корзины.",
   seller_bank_missing: "Счёт по этому КП выставит менеджер — мы свяжемся с вами.",
   quote_not_found: "КП не найдено.",
+  company_not_approved: "Счёт выставит менеджер после проверки вашей компании — мы свяжемся с вами.",
 };

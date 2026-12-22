@@ -9,6 +9,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const quoteId = await getQuoteIdForOrder(id); // RLS: only the buyer's company and staff
   const doc = quoteId ? await getQuoteDoc(quoteId) : null;
   if (!doc || !doc.order?.invoice_number) return new Response("Not found", { status: 404 });
+  if (doc.restricted) return new Response("Документы доступны после проверки компании менеджером", { status: 403 });
 
   const pdf = await renderInvoicePdf(doc);
   const f = pdfFileNames(doc, "invoice");
