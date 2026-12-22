@@ -22,6 +22,7 @@ export type Sku = {
   leadTimeDays: number | null;
   tiers: { minQty: number; priceKzt: number }[];
   attrs: Record<string, string>; // attribute code → option value
+  imagePath?: string | null;
 };
 
 export type CatalogGroup = {
