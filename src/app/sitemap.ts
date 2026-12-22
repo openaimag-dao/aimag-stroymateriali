@@ -33,6 +33,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/calc/roof`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/calc/foundation`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/calc/walls`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/legal/offer`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${siteUrl}/legal/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${siteUrl}/legal/delivery`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
   ];
   for (const slug of await categorySlugs()) {
     pages.push({ url: `${siteUrl}/catalog/${slug}`, lastModified: now, changeFrequency: "daily", priority: 0.8 });

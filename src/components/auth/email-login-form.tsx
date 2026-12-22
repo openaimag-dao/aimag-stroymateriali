@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 
@@ -50,6 +51,11 @@ export function EmailLoginForm({ next }: { next?: string }) {
       <button type="submit" disabled={state === "sending"} className="btn-dark h-[52px] px-6 text-base">
         {state === "sending" ? "Отправляем…" : "Получить ссылку"}
       </button>
+      <p className="w-full text-xs text-steel-500">
+        Нажимая «Получить ссылку», вы соглашаетесь с{" "}
+        <Link href="/legal/privacy" className="underline">обработкой персональных данных</Link> и{" "}
+        <Link href="/legal/offer" className="underline">условиями поставки</Link>.
+      </p>
       {state === "error" && (
         <p role="alert" className="w-full text-sm text-red-700">Не удалось отправить письмо: {error}</p>
       )}
