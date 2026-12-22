@@ -70,6 +70,9 @@ export default async function AccountPage() {
             появится здесь.
           </p>
         )}
+        <form action={signOut}>
+          <button type="submit" className="btn-outline">Выйти из аккаунта {auth.user.email}</button>
+        </form>
       </div>
     );
   }
