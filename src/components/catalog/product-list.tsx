@@ -18,7 +18,7 @@ export function ProductList({ result }: { result: CatalogResult }) {
     );
   }
   if (result.status === "error") {
-    return <Notice title="Не удалось загрузить каталог">{result.message}</Notice>;
+    return <Notice title="Не удалось загрузить каталог">Обновите страницу или напишите нам в WhatsApp — пришлём цены.</Notice>;
   }
   if (result.products.length === 0) {
     return (
