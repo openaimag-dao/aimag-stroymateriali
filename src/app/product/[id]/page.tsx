@@ -8,7 +8,7 @@ import { AskPrice } from "@/components/catalog/ask-price";
 import { siteConfig, siteUrl } from "@/config/site";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { getProductImages } from "@/lib/product-images";
-import { productImageUrl } from "@/lib/product-art";
+import { isSamplePhoto, productImageUrl } from "@/lib/product-art";
 import { ProductImage } from "@/components/catalog/product-image";
 import { waLink } from "@/lib/whatsapp";
 import { getRelated } from "@/lib/related";
@@ -32,7 +32,7 @@ export default async function ProductPage({ params }: Props) {
   const [p, history] = await Promise.all([getProductPage(id), getPriceHistory(id)]);
   if (!p) notFound();
   const imagePath = (await getProductImages([p.id])).get(p.id) ?? null;
-  const imageUrl = productImageUrl(imagePath);
+  const imageUrl = isSamplePhoto(imagePath) ? null : productImageUrl(imagePath); // в поисковики — только настоящие фото
   const related = await getRelated(p.categorySlug, p.id);
   const onRequest = isOnRequest(p.priceKzt);
 
