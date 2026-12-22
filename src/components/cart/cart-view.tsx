@@ -88,9 +88,9 @@ export function CartView({ status }: { status: CheckoutStatus }) {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
-        <section aria-label="Товары" className="card overflow-x-auto py-2">
-          <table className="w-full min-w-[640px] border-collapse text-[15px]">
-            <thead>
+        <section aria-label="Товары" className="card py-2 md:overflow-x-auto">
+          <table className="block w-full border-collapse text-[15px] md:table md:min-w-[640px]">
+            <thead className="hidden md:table-header-group">
               <tr className="text-left text-[13px] text-muted-foreground">
                 <th scope="col" className="px-5 py-3 font-medium">Товар</th>
                 <th scope="col" className="px-3 py-3 font-medium">Кол-во</th>
@@ -99,11 +99,14 @@ export function CartView({ status }: { status: CheckoutStatus }) {
                 <th scope="col" className="px-5 py-3"><span className="sr-only">Удалить</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block md:table-row-group">
               {items.map((i) => (
-                <tr key={i.productId} className="border-t border-steel-100">
-                  <td className="px-5 py-4 font-semibold">{i.name}</td>
-                  <td className="px-3 py-4">
+                <tr key={i.productId} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-t border-steel-100 px-4 py-3 first:border-t-0 md:table-row md:p-0 md:first:border-t">
+                  <td className="font-semibold md:px-5 md:py-4">
+                    {i.name}
+                    <span className="block text-[13px] font-normal text-muted-foreground md:hidden">{formatTenge(i.priceKzt)} за {i.unit}</span>
+                  </td>
+                  <td className="col-start-1 row-start-2 md:px-3 md:py-4">
                     <label className="flex items-center gap-2">
                       <span className="sr-only">Количество, {i.unit}</span>
                       <input
@@ -117,9 +120,9 @@ export function CartView({ status }: { status: CheckoutStatus }) {
                       <span className="text-muted-foreground">{i.unit}</span>
                     </label>
                   </td>
-                  <td className="px-3 py-4 text-right tabular-nums">{formatTenge(i.priceKzt)}</td>
-                  <td className="px-3 py-4 text-right font-semibold tabular-nums">{formatTenge(Math.round(i.qty * i.priceKzt))}</td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="hidden px-3 py-4 text-right tabular-nums md:table-cell">{formatTenge(i.priceKzt)}</td>
+                  <td className="col-start-2 row-start-2 whitespace-nowrap text-right font-semibold tabular-nums md:px-3 md:py-4">{formatTenge(Math.round(i.qty * i.priceKzt))}</td>
+                  <td className="col-start-2 row-start-1 self-start text-right md:px-5 md:py-4">
                     <button type="button" onClick={() => remove(i.productId)} aria-label={`Удалить ${i.name}`} className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-steel-50">
                       <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
                     </button>
