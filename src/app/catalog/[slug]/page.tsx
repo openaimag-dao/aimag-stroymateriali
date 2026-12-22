@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getCategoryPage } from "@/lib/catalog";
+import { getCategoryPage, PAGE_SIZE } from "@/lib/catalog";
 import { parseFilters } from "@/lib/catalog-types";
 import { ProductList } from "@/components/catalog/product-list";
 import { GroupCard } from "@/components/catalog/group-card";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
+import { Pagination } from "@/components/catalog/pagination";
+import { parsePage } from "@/lib/paging";
 
 export const dynamic = "force-dynamic";
 
@@ -20,26 +22,28 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const pageNo = parsePage((await searchParams).page);
   const page = await getCategoryPage(slug, {});
   if (!page) return { title: "Каталог" };
   const name = page.category.name;
   const parts = page.children.length ? `: ${page.children.map((c) => c.name.toLowerCase()).join(", ")}` : "";
   return {
-    title: `${name} оптом в Шымкенте`,
+    title: `${name} оптом в Шымкенте${pageNo > 1 ? ` — страница ${pageNo}` : ""}`,
     description: `${name} оптом${parts}. Цены с НДС для ТОО и ИП, оптовые скидки от объёма, КП и счёт за минуты, доставка по Казахстану.`,
-    alternates: { canonical: `/catalog/${page.category.slug}` },
+    alternates: { canonical: `/catalog/${page.category.slug}${pageNo > 1 ? `?page=${pageNo}` : ""}` },
   };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const filters = parseFilters(await searchParams);
-  const page = await getCategoryPage(slug, filters);
+  const sp = await searchParams;
+  const filters = parseFilters(sp);
+  const page = await getCategoryPage(slug, filters, parsePage(sp.page));
   if (!page) notFound();
 
-  const { category, parent, children, siblings, attrs, groups, loose, signedIn } = page;
+  const { category, parent, children, siblings, attrs, groups, loose, looseTotal, pageNo, signedIn } = page;
   const action = `/catalog/${category.slug}`;
   const hasFilters = Object.keys(filters).length > 0;
 
@@ -98,7 +102,16 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 <Link href={`/login?next=${encodeURIComponent(action)}`} className="font-semibold underline">Войти по БИН</Link>
               </p>
             )}
-            {groups.length === 0 && loose.length === 0 ? (
+            {looseTotal > PAGE_SIZE && (
+              <p className="text-sm text-muted-foreground">
+                Товаров в разделе: {looseTotal.toLocaleString("ru-RU")}. Нужный быстрее найти через поиск вверху страницы.
+              </p>
+            )}
+            {pageNo > 1 && loose.length === 0 ? (
+              <Notice title="Такой страницы нет">
+                <Link href={action} className="font-semibold underline">Вернуться к началу раздела</Link>
+              </Notice>
+            ) : groups.length === 0 && loose.length === 0 ? (
               <Notice title={hasFilters ? "Ничего не найдено" : "Раздел наполняется"}>
                 {hasFilters ? (
                   <>Попробуйте убрать часть фильтров или <Link href="/spec" className="font-semibold underline">пришлите спецификацию</Link> — найдём под заказ.</>
@@ -108,12 +121,14 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               </Notice>
             ) : (
               <>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,420px),1fr))] gap-4">
+                {/* группы с вариантами — только на первой странице */}
+                <div className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,420px),1fr))] gap-4 ${pageNo > 1 ? "hidden" : ""}`}>
                   {groups.map((g) => (
                     <GroupCard key={g.id} group={g} attrs={attrs} signedIn={signedIn} />
                   ))}
                 </div>
                 {loose.length > 0 && <ProductList result={{ status: "ok", products: loose }} />}
+                <Pagination base={action} page={pageNo} pages={Math.ceil(looseTotal / PAGE_SIZE)} />
               </>
             )}
           </section>

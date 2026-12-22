@@ -18,8 +18,15 @@ async function categorySlugs(): Promise<string[]> {
 async function productIds(): Promise<{ id: string; updated_at: string }[]> {
   if (!isSupabaseConfigured()) return [];
   const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
-  const { data, error } = await supabase.rpc("catalog_product_ids");
-  return error || !data ? [] : (data as { id: string; updated_at: string }[]);
+  // ответ ограничен 1000 строк, поэтому читаем порциями
+  const all: { id: string; updated_at: string }[] = [];
+  for (let from = 0; from < 40000; from += 1000) {
+    const { data, error } = await supabase.rpc("catalog_product_ids").range(from, from + 999);
+    if (error || !data) break;
+    all.push(...(data as { id: string; updated_at: string }[]));
+    if (data.length < 1000) break;
+  }
+  return all;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
