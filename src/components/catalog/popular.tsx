@@ -37,7 +37,7 @@ export async function Popular() {
         {rows.map((p) => (
           <article key={p.id} className="card flex flex-col gap-3 p-4">
             <Link href={`/product/${p.id}`} className="flex flex-col gap-3">
-              <ProductImage name={p.name} path={images.get(p.id)} className="aspect-[4/3] w-full rounded-lg" />
+              <ProductImage name={p.name} path={images.get(p.id)} className="aspect-[2/1] w-full rounded-lg md:aspect-[4/3]" />
               <h3 className="text-[15px] font-semibold leading-snug">{p.name}</h3>
             </Link>
             <div className="mt-auto flex flex-col gap-2.5">

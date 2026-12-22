@@ -28,7 +28,7 @@ export function GroupCard({ group, attrs }: Props) {
 
   return (
     <article className="card flex flex-col gap-4 p-5">
-      {sku && <ProductImage name={sku.name} path={sku.imagePath} className="h-44 w-full rounded-lg" />}
+      {sku && <ProductImage name={sku.name} path={sku.imagePath} className="h-32 w-full rounded-lg md:h-44" />}
       <header className="flex flex-col gap-1">
         <span className="text-[13px] text-muted-foreground">{group.categoryName}</span>
         <h2 className="text-lg font-semibold leading-snug">{group.name}</h2>
