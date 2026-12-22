@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductPage } from "@/lib/product";
+import { getPriceHistory, getProductPage, PRICE_HISTORY_DAYS } from "@/lib/product";
+import { PriceHistory } from "@/components/catalog/price-history";
 import { formatTenge } from "@/lib/money";
 import { siteConfig, siteUrl } from "@/config/site";
 import { AddToCart } from "@/components/cart/add-to-cart";
@@ -20,7 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const p = await getProductPage((await params).id);
+  const { id } = await params;
+  const [p, history] = await Promise.all([getProductPage(id), getPriceHistory(id)]);
   if (!p) notFound();
 
   const jsonLd = {
@@ -69,6 +71,7 @@ export default async function ProductPage({ params }: Props) {
               <dd className="font-medium">{p.unit}</dd>
             </dl>
           )}
+          <PriceHistory points={history} current={p.priceKzt} unit={p.unit} days={PRICE_HISTORY_DAYS} />
         </section>
 
         <aside className="card flex min-w-0 flex-[1_1_320px] flex-col gap-4 p-6">

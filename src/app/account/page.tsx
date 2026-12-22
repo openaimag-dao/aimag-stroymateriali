@@ -8,6 +8,8 @@ import { siteConfig } from "@/config/site";
 import { RegisterCompanyForm } from "@/components/account/register-company-form";
 import { AcceptInviteCard, InviteForm, RemoveMemberButton, RevokeInviteButton, roleLabels } from "@/components/account/team";
 import { companyTitle } from "@/lib/company-title";
+import { parseChanges } from "@/lib/price-history";
+import { PriceChanges } from "@/components/account/price-changes";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Кабинет компании", robots: { index: false, follow: false } };
@@ -80,12 +82,16 @@ export default async function AccountPage() {
   const openInvites = (inviteRows ?? []) as { id: string; email: string; role: string; created_at: string }[];
   const isOwner = members.some((m) => m.is_me && m.role === "owner");
 
-  const { data: quotes } = await supabase
-    .from("quotes")
-    .select("id, number, created_at, valid_until, total_kzt, orders(invoice_number, status)")
-    .eq("company_id", company.id)
-    .order("created_at", { ascending: false })
-    .limit(50);
+  const [{ data: quotes }, { data: changeRows }] = await Promise.all([
+    supabase
+      .from("quotes")
+      .select("id, number, created_at, valid_until, total_kzt, orders(invoice_number, status)")
+      .eq("company_id", company.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase.rpc("my_price_changes", { p_limit: 50 }),
+  ]);
+  const priceChanges = parseChanges(changeRows);
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Almaty" });
 
   return (
@@ -153,6 +159,8 @@ export default async function AccountPage() {
           </div>
         )}
       </section>
+
+      <PriceChanges changes={priceChanges} />
 
       <section aria-labelledby="team-h" className="card flex flex-col gap-4 p-6">
         <div>
