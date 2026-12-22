@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getSupabase } from "@/lib/supabase/server";
+import { parsePoints, type PricePoint } from "@/lib/price-history";
 
 export type ProductPage = {
   id: string;
@@ -46,3 +47,14 @@ export const getProductPage = cache(async (id: string): Promise<ProductPage | nu
     updatedAt: r.updated_at as string,
   };
 });
+
+export const PRICE_HISTORY_DAYS = 180;
+
+/** Цена на начало периода и все её изменения; пусто, если базы нет или история ещё не записана. */
+export async function getPriceHistory(id: string, days = PRICE_HISTORY_DAYS): Promise<PricePoint[]> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return [];
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("catalog_price_history", { p_id: id, p_days: days });
+  return error ? [] : parsePoints(data);
+}
