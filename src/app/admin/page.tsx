@@ -15,7 +15,7 @@ export default async function AdminHome() {
 
   const missingBank = (sellers.data ?? []).filter((s) => !s.iban);
   const tiles = [
-    { label: "Товаров в каталоге", value: products.count ?? 0, href: "/admin/import" },
+    { label: "Товаров в каталоге", value: products.count ?? 0, href: "/admin/products" },
     { label: "КП за сегодня", value: quotesToday.count ?? 0, href: "/admin/quotes" },
     { label: "Счетов ждут оплаты", value: unpaid.count ?? 0, href: "/admin/quotes" },
     { label: "Спецификаций в работе", value: specs.count ?? 0, href: "/admin/specs" },

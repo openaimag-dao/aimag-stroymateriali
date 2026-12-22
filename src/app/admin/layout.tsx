@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { requireStaff } from "@/lib/staff";
+import { signOut } from "@/app/account/actions";
 
 export const metadata: Metadata = { title: "Админка", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const nav = [
   { href: "/admin", label: "Обзор" },
+  { href: "/admin/products", label: "Товары" },
   { href: "/admin/analytics", label: "Аналитика" },
   { href: "/admin/import", label: "Загрузка прайсов" },
   { href: "/admin/photos", label: "Фото товаров" },
@@ -30,6 +32,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             {n.label}
           </Link>
         ))}
+        <div className="mt-2 flex flex-col gap-1 border-t pt-2">
+          <Link href="/" className="flex min-h-11 items-center rounded-lg px-3 hover:bg-steel-50">← На сайт</Link>
+          <form action={signOut}>
+            <button type="submit" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left hover:bg-steel-50">Выйти</button>
+          </form>
+        </div>
       </nav>
       <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-5">{children}</div>
     </div>
