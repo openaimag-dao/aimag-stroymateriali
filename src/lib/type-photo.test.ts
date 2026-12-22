@@ -14,3 +14,17 @@ describe("typePhotoPath", () => {
     expect(isSamplePhoto("shared/1.jpg")).toBe(false);
   });
 });
+
+describe("правила подбора по названию", () => {
+  const photo = (name: string, sub: string, root = "electro") => typePhotoPath(name, sub, root);
+  it("автомат с «ВЫКЛ» в названии не получает фото выключателя", () => {
+    expect(photo("404025 АВТ. ВЫКЛ. TX3 1П 6А", "el-breakers")).toBe("type:breaker");
+  });
+  it("анкерный зажим не получает фото дюбелей, а сигнальная лампа — фото бытовой", () => {
+    expect(photo("Зажим анкерный ЗАБ 16-25", "el-fittings")).not.toBe("type:anchor");
+    expect(photo("Лампа сигн. 230В", "el-other")).not.toBe("type:lamp");
+  });
+  it("если фото типа нет, берётся фото раздела", () => {
+    expect(photo("УЗО-неизвестное трансформатор", "el-other")).toBe("category:electro");
+  });
+});

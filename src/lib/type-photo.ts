@@ -6,11 +6,11 @@ import { typePhotos } from "@/config/type-photos";
  * Порядок правил важен. `scope` ограничивает правило разделом, чтобы «лента» или «коробка» не путались.
  */
 const rules: [slug: string, re: RegExp, scope?: string][] = [
-  ["helmet", /каск/i],
+  ["helmet", /(^|\s)каск[аи]([\s,]|$)/i, "ppe"],
   ["gloves", /перчат|рукавиц|краги/i],
   ["respirator", /респиратор|маска защит/i],
   ["vest", /жилет/i],
-  ["anchor", /дюбел|анкер/i],
+  ["anchor", /^(?!.*зажим).*(дюбел|анкер)/i],
   ["nail", /гвозд/i],
   ["screw", /саморез|шуруп(?!ов)|глухарь|болт /i],
   ["nut", /гайка|шайба/i],
@@ -34,13 +34,13 @@ const rules: [slug: string, re: RegExp, scope?: string][] = [
   ["lug", /наконечник|гильза|НШВИ|НКИ|НВИ/i],
   ["gland", /сальник|гермоввод|зажим кабельн/i],
   ["junction", /коробка|подрозетник/i, "electro"],
-  ["extension", /удлинитель(?! профил)/i, "electro"],
+  ["extension", /^(?!.*коннектор).*удлинитель(?! профил)/i, "electro"],
   ["floor-heating", /т[её]плый пол|греющ/i],
   ["socket", /розетк|вилка|разъ[её]м/i, "electro"],
-  ["switch", /выкл|переключател|рамка|диммер/i, "electro"],
   ["rcd", /узо|дифавт|диф\.?\s?авт|АВДТ/i],
-  ["breaker", /авт\.|автомат|ВА ?47|ВА ?88/i, "electro"],
-  ["fuse", /предохранител|плавкая|ППН|ПН-2/i],
+  ["breaker", /авт\.\s*выкл|авт\.|автомат|ВА ?47|ВА ?88/i, "electro"],
+  ["switch", /выкл|переключател|рамка|диммер/i, "electro"],
+  ["fuse", /предохранител|плавкая|ППН|ПН-2/i, "electro"],
   ["contactor", /контактор|пускател|КМИ|КМЭ/i],
   ["relay", /реле/i],
   ["transformer", /трансформатор/i],
@@ -50,7 +50,7 @@ const rules: [slug: string, re: RegExp, scope?: string][] = [
   ["panel", /щит|ЩРН|ЩРВ|ЩУ|бокс|корпус|ящик/i, "electro"],
   ["street-light", /ДКУ|уличн|консольн|опора/i, "electro"],
   ["floodlight", /прожектор/i],
-  ["lamp", /лампа(?! паяльн)/i, "electro"],
+  ["lamp", /лампа(?! паяльн|\s+сигн)/i, "electro"],
   ["tube-lamp", /ЛПО|ЛСП|люмин|T8|ЭПРА/i, "electro"],
   ["cable", /кабель(?!-)|ВВГ|КГ ?\d|ВБШв|СИП/i, "electro"],
   ["wire", /провод|ПВС|ПуГВ|ШВВП/i, "electro"],
@@ -90,10 +90,7 @@ const bySection: Record<string, string> = {
   "siding": "siding",
   "siding-extras": "siding",
   "facade-panels": "facade-panel",
-  "power-tools": "drill",
-  "hand-tools": "pliers",
   "gloves": "gloves",
-  "ppe-gear": "helmet",
   "foam-sealants": "foam",
   "paints-primers": "paint",
 };
@@ -101,7 +98,7 @@ const bySection: Record<string, string> = {
 /** "type:lamp" | "category:electro" | null */
 export function typePhotoPath(name: string, slug: string, parentSlug: string | null): string | null {
   const root = parentSlug ?? slug;
-  const byName = rules.find(([photo, re, scope]) => (!scope || scope === root) && typePhotos[photo] && re.test(name))?.[0];
+  const byName = rules.find(([, re, scope]) => (!scope || scope === root) && re.test(name))?.[0];
   const type = byName ?? bySection[slug];
   if (type && typePhotos[type]) return `type:${type}`;
   return categoryPhotos[root] ? `category:${root}` : null;

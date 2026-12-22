@@ -1,2 +1,21 @@
-/** Фото для примера по типу товара: public/types/<slug>.jpg. Пока список пуст — показывается фото раздела. */
-export const typePhotos: Record<string, { author: string | null; license: string; licenseUrl: string | null; source: string }> = {};
+/** Фото для примера по типу товара (public/types). Источник: Wikimedia Commons / Wikipedia; обрезаны под 4:3. */
+export const typePhotos: Record<string, { author: string | null; license: string; licenseUrl: string | null; source: string }> = {
+  "socket": {"author": "Etienne Rastoul (User:FF7Sephiroth)", "license": "Public domain", "licenseUrl": null, "source": "https://commons.wikimedia.org/wiki/File:French-power-socket.jpg"},
+  "breaker": {"author": null, "license": "CC BY-SA 3.0", "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/", "source": "https://commons.wikimedia.org/wiki/File:Jtecul.jpg"},
+  "contactor": {"author": "im_tau", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0", "source": "https://en.wikipedia.org/wiki/File:Magnetic_contactor.png"},
+  "meter": {"author": "Greg Goebel from Loveland CO, USA", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "source": "https://en.wikipedia.org/wiki/File:Yipwm_1b_%287691592010%29.jpg"},
+  "lamp": {"author": "Zátonyi Sándor, (ifj.) Fizped", "license": "GFDL", "licenseUrl": "http://www.gnu.org/copyleft/fdl.html", "source": "https://en.wikipedia.org/wiki/File:Led-lampa.jpg"},
+  "tube-lamp": {"author": "Flickr user Oimax", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0", "source": "https://en.wikipedia.org/wiki/File:Fluorescent_lamps_artistic.jpg"},
+  "floodlight": {"author": "Joe Ravi", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://en.wikipedia.org/wiki/File:Floodlights.jpg"},
+  "busbar": {"author": "Goldflakes", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://en.wikipedia.org/wiki/File:Busbar_in_an_LT_panel.png"},
+  "screw": {"author": "Brianiac", "license": "Public domain", "licenseUrl": null, "source": "https://en.wikipedia.org/wiki/File:Screws.jpg"},
+  "anchor": {"author": "Rawlplug/Joanna Korzeniewska-Wieczorek", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://en.wikipedia.org/wiki/File:Wall_plugs_plastic_%28cropped%29.jpg"},
+  "paint": {"author": "Joyful spherical creature", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://en.wikipedia.org/wiki/File:Multicolored_tempera_paints.jpg"},
+  "metal-tile": {"author": "Wikideas1", "license": "CC0", "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en", "source": "https://en.wikipedia.org/wiki/File:Standing_seam_metal_roof_3.jpg"},
+  "profile-sheet": {"author": "Photograph by Greg O'Beirne", "license": "GFDL", "licenseUrl": "http://www.gnu.org/copyleft/fdl.html", "source": "https://en.wikipedia.org/wiki/File:MountLawleyRooftops_gobeirne.jpg"},
+  "tie": {"author": "Silverxxx (talk) Original uploader was Silverxxx at en.wikipedia", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://en.wikipedia.org/wiki/File:Cable_ties.jpg"},
+  "extension": {"author": "Taylor Cedarmas", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://en.wikipedia.org/wiki/File:Extension_cord.JPG"},
+  "wrench": {"author": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://en.wikipedia.org/wiki/File:Gedore_No._7_combination_wrenches_6%E2%80%9319_mm.jpg"},
+  "tape-measure": {"author": "Klein Tools", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://en.wikipedia.org/wiki/File:Tape_Measure_25%27_Klein_Tools.jpg"},
+  "screwdriver": {"author": "Fcb981 at English Wikipedia", "license": "GFDL", "licenseUrl": "http://www.gnu.org/copyleft/fdl.html", "source": "https://en.wikipedia.org/wiki/File:Screw_Driver_display.jpg"},
+};
