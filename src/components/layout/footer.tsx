@@ -25,6 +25,11 @@ export function Footer() {
           <Link href="/spec">Загрузить спецификацию</Link>
           <Link href="/account">Кабинет компании</Link>
         </nav>
+        <nav aria-label="Документы" className="flex flex-col gap-2 text-[15px] text-white">
+          <Link href="/legal/offer">Договор поставки</Link>
+          <Link href="/legal/privacy">Персональные данные</Link>
+          <Link href="/legal/delivery">Доставка и возврат</Link>
+        </nav>
       </div>
     </footer>
   );
