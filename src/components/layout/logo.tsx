@@ -12,7 +12,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
       </span>
       <span className={`font-display text-[17px] font-bold tracking-tight ${dark ? "text-white" : "text-primary"}`}>
         AIMAG{" "}
-        <span className={`font-sans font-semibold ${dark ? "text-steel-300" : "text-muted-foreground"}`}>Стройматериалы</span>
+        <span className={`hidden font-sans font-semibold sm:inline ${dark ? "text-steel-300" : "text-muted-foreground"}`}>Стройматериалы</span>
       </span>
     </Link>
   );

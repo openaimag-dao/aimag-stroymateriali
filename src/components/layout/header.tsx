@@ -11,19 +11,24 @@ export async function Header() {
   const staff = user ? await isStaff() : false;
   return (
     <header className="border-b bg-white">
-      <div className="container flex flex-wrap items-center gap-x-7 gap-y-2.5 py-3 md:py-3.5">
+      <div className="container flex flex-wrap items-center gap-x-5 gap-y-2.5 py-3 md:py-3.5">
         <Logo />
-        <div className="ml-auto flex items-center gap-3 md:order-last md:ml-0">
+        <div className="ml-auto flex items-center gap-2 md:order-last md:ml-0">
           <a href={siteConfig.phoneHref} aria-label={`Позвонить ${siteConfig.phone}`} className="flex h-11 w-11 items-center justify-center rounded-lg border border-input md:hidden">
             <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
           </a>
+          <span className="inline-flex h-11 items-center rounded-lg border border-input px-3 text-[15px] font-medium md:hidden">
+            <CartLink />
+          </span>
           {user ? (
             <Link href="/account" className="font-semibold hover:text-signal-800">Кабинет</Link>
           ) : (
-            <Link href="/login" className="btn-signal">Войти по БИН</Link>
+            <Link href="/login" className="btn-signal px-3.5 md:px-5">
+              Войти<span className="-ml-1 hidden sm:inline">по БИН</span>
+            </Link>
           )}
         </div>
-        <form action="/catalog" role="search" className="order-last flex min-w-0 flex-[1_1_100%] md:order-none md:flex-[1_1_300px]">
+        <form action="/catalog" role="search" className="order-last flex min-w-0 flex-[1_1_100%] md:order-none md:flex-[1_1_180px]">
           <label htmlFor="q" className="sr-only">
             Поиск по каталогу
           </label>
@@ -42,7 +47,9 @@ export async function Header() {
           <Link href="/catalog" className="hover:text-signal-800">Каталог</Link>
           <Link href="/spec" className="hover:text-signal-800">Спецификация</Link>
           <Link href="/calc" className="hover:text-signal-800">Калькуляторы</Link>
-          <CartLink />
+          <span className="hidden md:inline">
+            <CartLink />
+          </span>
           <a href={siteConfig.phoneHref} className="hidden font-semibold md:inline">{siteConfig.phone}</a>
           {staff && <Link href="/admin" className="font-semibold text-signal-800">Админка</Link>}
         </nav>
