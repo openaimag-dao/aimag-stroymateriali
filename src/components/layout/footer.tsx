@@ -28,6 +28,7 @@ export function Footer() {
         <nav aria-label="Документы" className="flex flex-col gap-2 text-[15px] text-white">
           <Link href="/legal/offer">Договор поставки</Link>
           <Link href="/legal/privacy">Персональные данные</Link>
+          <Link href="/photo-credits">Авторы фотографий</Link>
           <Link href="/legal/delivery">Доставка и возврат</Link>
         </nav>
       </div>

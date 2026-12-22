@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Upload } from "lucide-react";
 import { categories, siteConfig, siteUrl } from "@/config/site";
 import { CategoryIcon } from "@/components/catalog/category-icon";
+import { CategoryPhoto } from "@/components/catalog/category-photo";
 import { Popular } from "@/components/catalog/popular";
 import { waLink } from "@/lib/whatsapp";
 
@@ -107,12 +108,15 @@ export default function HomePage() {
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {categories.map((c) => (
-            <Link key={c.slug} href={`/catalog/${c.slug}`} className="card flex min-h-[170px] flex-col gap-3.5 p-6 hover:border-signal">
+            <Link key={c.slug} href={`/catalog/${c.slug}`} className="card flex flex-col overflow-hidden hover:border-signal">
+              <CategoryPhoto slug={c.slug} />
+              <span className="flex flex-col gap-3.5 p-6">
               <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-signal-50">
                 <CategoryIcon name={c.icon} className="h-[26px] w-[26px] text-signal-800" />
               </span>
               <span className="text-[19px] font-semibold">{c.name}</span>
               <span className="text-sm leading-relaxed text-muted-foreground">{c.items}</span>
+              </span>
             </Link>
           ))}
         </div>
