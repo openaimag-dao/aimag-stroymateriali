@@ -4,6 +4,7 @@ import { categories } from "@/config/site";
 import { listProducts } from "@/lib/catalog";
 import { ProductList } from "@/components/catalog/product-list";
 import { CategoryIcon } from "@/components/catalog/category-icon";
+import { waLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Каталог стройматериалов оптом",
@@ -21,7 +22,19 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     return (
       <div className="container py-8">
         <h1 className="mb-6 font-display text-3xl font-semibold">Поиск: «{q}»</h1>
-        <ProductList result={result} />
+        {result.status === "ok" && result.products.length === 0 ? (
+          <div className="card flex flex-col items-start gap-3 p-6">
+            <p className="text-lg font-semibold">Ничего не нашлось</p>
+            <p className="text-steel-500">Напишите, что нужно: найдём у поставщиков и пришлём цену.</p>
+            <div className="flex flex-wrap gap-3">
+              <a href={waLink(`Здравствуйте! Ищу: ${q}`)} target="_blank" rel="noopener" className="btn-signal">Спросить в WhatsApp</a>
+              <Link href="/spec" className="btn-outline">Загрузить спецификацию</Link>
+              <Link href="/catalog" className="btn-outline">Весь каталог</Link>
+            </div>
+          </div>
+        ) : (
+          <ProductList result={result} />
+        )}
       </div>
     );
   }

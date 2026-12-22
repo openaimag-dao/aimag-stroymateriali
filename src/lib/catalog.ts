@@ -37,15 +37,14 @@ export async function listProducts(opts: { categorySlug?: string; q?: string }):
   return { status: "ok", products: res.products.map((p) => ({ ...p, image_path: images.get(p.id) ?? null })) };
 }
 
-/** Flat product search (catalog ?q=). Products are readable only by signed-in users (RLS). */
+/** Flat product list; ?q= searches via catalog_search_public. Without q products are readable only by signed-in users (RLS). */
 async function queryProducts(opts: { categorySlug?: string; q?: string }): Promise<CatalogResult> {
   const supabase = await getSupabase();
   if (!supabase) return { status: "not_configured" };
 
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) {
-    // гость: поиск через публичную функцию (цены с НДС, без закупки)
-    if (!opts.q) return { status: "login_required" };
+  if (opts.q) {
+    // поиск одинаков для гостей и вошедших: публичная функция (цены с НДС, без закупки)
     const { data, error } = await supabase.rpc("catalog_search_public", { p_q: opts.q });
     if (error) return { status: "error", message: error.message };
     return {
@@ -62,6 +61,7 @@ async function queryProducts(opts: { categorySlug?: string; q?: string }): Promi
       })),
     };
   }
+  if (!auth.user) return { status: "login_required" };
 
   let query = supabase
     .from("products")
@@ -72,7 +72,6 @@ async function queryProducts(opts: { categorySlug?: string; q?: string }): Promi
     .limit(200);
 
   if (opts.categorySlug) query = query.eq("categories.slug", opts.categorySlug);
-  if (opts.q) query = query.textSearch("search", opts.q, { type: "websearch", config: "russian" });
 
   const { data, error } = await query;
   if (error) return { status: "error", message: error.message };
