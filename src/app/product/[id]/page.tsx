@@ -10,6 +10,7 @@ import { getProductImages } from "@/lib/product-images";
 import { productImageUrl } from "@/lib/product-art";
 import { ProductImage } from "@/components/catalog/product-image";
 import { waLink } from "@/lib/whatsapp";
+import { getRelated } from "@/lib/related";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
   const imagePath = (await getProductImages([p.id])).get(p.id) ?? null;
   const imageUrl = productImageUrl(imagePath);
+  const related = await getRelated(p.categorySlug, p.id);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -117,6 +119,26 @@ export default async function ProductPage({ params }: Props) {
           </p>
         </aside>
       </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-h" className="flex flex-col gap-3">
+          <h2 id="related-h" className="text-[19px] font-semibold">Ещё в разделе</h2>
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {related.map((r) => (
+              <li key={r.id}>
+                <Link href={`/product/${r.id}`} className="card flex h-full flex-col gap-2 p-3 hover:border-signal">
+                  <ProductImage name={r.name} path={r.imagePath} className="aspect-[4/3] w-full rounded-lg" />
+                  <span className="text-[14px] font-semibold leading-snug">{r.name}</span>
+                  <span className="mt-auto font-bold tabular-nums">
+                    {formatTenge(r.priceKzt)}
+                    <span className="text-[13px] font-medium text-muted-foreground">/{r.unit}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
