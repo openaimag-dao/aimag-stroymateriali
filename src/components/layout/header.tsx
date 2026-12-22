@@ -17,8 +17,8 @@ export async function Header() {
           <a href={siteConfig.phoneHref} aria-label={`Позвонить ${siteConfig.phone}`} className="flex h-11 w-11 items-center justify-center rounded-lg border border-input md:hidden">
             <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
           </a>
-          <span className="inline-flex h-11 items-center rounded-lg border border-input px-3 text-[15px] font-medium md:hidden">
-            <CartLink />
+          <span className="md:hidden">
+            <CartLink compact />
           </span>
           {user ? (
             <Link href="/account" className="font-semibold hover:text-signal-800">Кабинет</Link>
@@ -50,7 +50,7 @@ export async function Header() {
           <span className="hidden md:inline">
             <CartLink />
           </span>
-          <a href={siteConfig.phoneHref} className="hidden font-semibold md:inline">{siteConfig.phone}</a>
+          <a href={siteConfig.phoneHref} className="hidden whitespace-nowrap font-semibold xl:inline">{siteConfig.phone}</a>
           {staff && <Link href="/admin" className="font-semibold text-signal-800">Админка</Link>}
         </nav>
       </div>
