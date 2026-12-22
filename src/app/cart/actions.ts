@@ -70,7 +70,7 @@ export async function cartPrices(ids: string[]): Promise<Record<string, CartPric
   const out: Record<string, CartPrice> = {};
   rows.forEach((res, n) => {
     const r = (res.data as { price_kzt: number; tiers: { min_qty: number; price_kzt: number }[] | null }[] | null)?.[0];
-    if (!r) return;
+    if (!r || Number(r.price_kzt) <= 0) return; // «по запросу» — в корзине как недоступный
     out[parsed.data[n]] = {
       priceKzt: Number(r.price_kzt),
       tiers: (r.tiers ?? []).map((t) => ({ minQty: Number(t.min_qty), priceKzt: Number(t.price_kzt) })),

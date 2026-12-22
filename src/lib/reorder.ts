@@ -13,7 +13,7 @@ export function buildReorder(lines: ReorderLine[], products: CatalogProduct[]) {
 
   for (const l of lines) {
     const p = l.product_id ? byId.get(l.product_id) : undefined;
-    if (!p || !p.is_active || !(l.qty > 0)) {
+    if (!p || !p.is_active || !(Number(p.price_kzt) > 0) || !(l.qty > 0)) {
       unavailable.push(l.name);
       continue;
     }

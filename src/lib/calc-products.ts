@@ -14,7 +14,7 @@ export async function loadCalcProducts<K extends string>(skus: Record<K, string>
   const out: Partial<Record<K, CalcLineProduct>> = {};
   for (const [key, sku] of Object.entries(skus) as [K, string][]) {
     const r = bySku.get(sku);
-    if (r) out[key] = { id: r.id, name: r.name, unit: r.unit, priceKzt: Number(r.price_kzt) };
+    if (r && Number(r.price_kzt) > 0) out[key] = { id: r.id, name: r.name, unit: r.unit, priceKzt: Number(r.price_kzt) };
   }
   return out;
 }

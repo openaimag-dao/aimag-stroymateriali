@@ -7,6 +7,10 @@
 const KZT = new Intl.NumberFormat("ru-RU");
 
 /** Тенге → тиын (integer). */
+/** Цена 0 в базе — «по запросу»: такой товар не кладут в корзину. */
+export const isOnRequest = (price: number | null) => price !== null && price <= 0;
+export const ON_REQUEST = "Цена по запросу";
+
 export function tengeToTiyn(tenge: number): number {
   return Math.round(tenge * 100);
 }

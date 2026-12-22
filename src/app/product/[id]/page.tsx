@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPriceHistory, getProductPage, PRICE_HISTORY_DAYS } from "@/lib/product";
 import { PriceHistory } from "@/components/catalog/price-history";
-import { formatTenge } from "@/lib/money";
+import { formatTenge, isOnRequest, ON_REQUEST } from "@/lib/money";
+import { AskPrice } from "@/components/catalog/ask-price";
 import { siteConfig, siteUrl } from "@/config/site";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { getProductImages } from "@/lib/product-images";
@@ -19,8 +20,10 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProductPage((await params).id);
   if (!p) return { title: "Товар не найден", robots: { index: false } };
-  const title = `${p.name} — цена ${formatTenge(p.priceKzt)} за ${p.unit}`;
-  const description = `${p.name}${p.spec ? `, ${p.spec}` : ""}. Цена с НДС ${formatTenge(p.priceKzt)} за ${p.unit} в ${siteConfig.city}е, оптовые скидки от объёма, КП и счёт для ТОО и ИП, доставка по Казахстану.`;
+  const onRequest = isOnRequest(p.priceKzt);
+  const title = onRequest ? `${p.name} — купить оптом, цена по запросу` : `${p.name} — цена ${formatTenge(p.priceKzt)} за ${p.unit}`;
+  const price = onRequest ? "Цену сообщим по запросу" : `Цена с НДС ${formatTenge(p.priceKzt)} за ${p.unit}`;
+  const description = `${p.name}${p.spec ? `, ${p.spec}` : ""}. ${price} в ${siteConfig.city}е, КП и счёт для ТОО и ИП, доставка по Казахстану.`;
   return { title, description, alternates: { canonical: `/product/${p.id}` }, openGraph: { title, description, type: "website" } };
 }
 
@@ -31,6 +34,7 @@ export default async function ProductPage({ params }: Props) {
   const imagePath = (await getProductImages([p.id])).get(p.id) ?? null;
   const imageUrl = productImageUrl(imagePath);
   const related = await getRelated(p.categorySlug, p.id);
+  const onRequest = isOnRequest(p.priceKzt);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -39,14 +43,16 @@ export default async function ProductPage({ params }: Props) {
     description: p.spec ?? p.name,
     category: p.categoryName,
     ...(imageUrl && { image: imageUrl }),
-    offers: {
-      "@type": "Offer",
-      url: `${siteUrl}/product/${p.id}`,
-      priceCurrency: "KZT",
-      price: p.priceKzt,
-      availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
-      seller: { "@type": "Organization", name: siteConfig.name },
-    },
+    ...(!onRequest && {
+      offers: {
+        "@type": "Offer",
+        url: `${siteUrl}/product/${p.id}`,
+        priceCurrency: "KZT",
+        price: p.priceKzt,
+        availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+        seller: { "@type": "Organization", name: siteConfig.name },
+      },
+    }),
   };
 
   return (
@@ -84,11 +90,20 @@ export default async function ProductPage({ params }: Props) {
 
         <aside className="card flex min-w-0 flex-[1_1_320px] flex-col gap-4 p-6">
           <div className="flex flex-col gap-1">
-            <span className="text-3xl font-bold tabular-nums">
-              {formatTenge(p.priceKzt)}
-              <span className="text-base font-medium text-muted-foreground">/{p.unit}</span>
-            </span>
-            <span className="text-[13px] text-muted-foreground">с НДС {siteConfig.vatPct}%</span>
+            {onRequest ? (
+              <>
+                <span className="text-2xl font-bold">{ON_REQUEST}</span>
+                <span className="text-[13px] text-muted-foreground">Напишите нужное количество — пришлём цену с НДС за {p.unit}.</span>
+              </>
+            ) : (
+              <>
+                <span className="text-3xl font-bold tabular-nums">
+                  {formatTenge(p.priceKzt)}
+                  <span className="text-base font-medium text-muted-foreground">/{p.unit}</span>
+                </span>
+                <span className="text-[13px] text-muted-foreground">с НДС {siteConfig.vatPct}%</span>
+              </>
+            )}
           </div>
           {p.tiers.length > 0 && (
             <ul className="flex flex-col gap-1 rounded-lg bg-steel-50 p-3 text-sm tabular-nums">
@@ -104,22 +119,28 @@ export default async function ProductPage({ params }: Props) {
           ) : (
             <span className="badge self-start bg-amber-50 text-amber-900">Под заказ{p.leadTimeDays ? ` · ${p.leadTimeDays} дн.` : ""}</span>
           )}
-          <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.priceKzt} />
-          <a
-            href={waLink(`Здравствуйте! Интересует: ${p.name} (${formatTenge(p.priceKzt)}/${p.unit}). ${siteUrl}/product/${p.id}`)}
-            target="_blank"
-            rel="noopener"
-            className="btn-outline"
-          >
-            Спросить в WhatsApp
-          </a>
+          {onRequest ? (
+            <AskPrice productId={p.id} name={p.name} />
+          ) : (
+            <>
+              <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.priceKzt} />
+              <a
+                href={waLink(`Здравствуйте! Интересует: ${p.name} (${formatTenge(p.priceKzt)}/${p.unit}). ${siteUrl}/product/${p.id}`)}
+                target="_blank"
+                rel="noopener"
+                className="btn-outline"
+              >
+                Спросить в WhatsApp
+              </a>
+            </>
+          )}
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             КП и счёт на вашу компанию — после входа по БИН. Персональная скидка и оптовая цена применяются в КП автоматически.
           </p>
         </aside>
       </div>
 
-      <PriceHistory points={history} current={p.priceKzt} unit={p.unit} days={PRICE_HISTORY_DAYS} />
+      {!onRequest && <PriceHistory points={history} current={p.priceKzt} unit={p.unit} days={PRICE_HISTORY_DAYS} />}
 
       {related.length > 0 && (
         <section aria-labelledby="related-h" className="flex flex-col gap-3">
@@ -131,8 +152,14 @@ export default async function ProductPage({ params }: Props) {
                   <ProductImage name={r.name} path={r.imagePath} className="aspect-[4/3] w-full rounded-lg" />
                   <span className="text-[14px] font-semibold leading-snug">{r.name}</span>
                   <span className="mt-auto font-bold tabular-nums">
-                    {formatTenge(r.priceKzt)}
-                    <span className="text-[13px] font-medium text-muted-foreground">/{r.unit}</span>
+                    {isOnRequest(r.priceKzt) ? (
+                      <span className="text-[13px] font-semibold">{ON_REQUEST}</span>
+                    ) : (
+                      <>
+                        {formatTenge(r.priceKzt)}
+                        <span className="text-[13px] font-medium text-muted-foreground">/{r.unit}</span>
+                      </>
+                    )}
                   </span>
                 </Link>
               </li>

@@ -9,6 +9,7 @@ const back = (id: string, msg: string) => redirect(`/admin/specs/${id}?msg=${enc
 const STATUSES = new Set(["pending", "found", "to_order", "not_supplied"]);
 
 const errText: Record<string, string> = {
+  price_on_request: "У одного из выбранных товаров нет цены (по запросу) — задайте цену в прайсе или замените товар.",
   no_matched_items: "Нет позиций со статусом «Найдено», товаром и количеством.",
   product_unavailable: "Один из выбранных товаров снят с продажи — выберите другой.",
   too_many_lines: "Больше 200 позиций в одном КП — разбейте заявку.",
