@@ -6,6 +6,9 @@ import { PriceHistory } from "@/components/catalog/price-history";
 import { formatTenge } from "@/lib/money";
 import { siteConfig, siteUrl } from "@/config/site";
 import { AddToCart } from "@/components/cart/add-to-cart";
+import { getProductImages } from "@/lib/product-images";
+import { productImageUrl } from "@/lib/product-art";
+import { ProductImage } from "@/components/catalog/product-image";
 import { waLink } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +27,8 @@ export default async function ProductPage({ params }: Props) {
   const { id } = await params;
   const [p, history] = await Promise.all([getProductPage(id), getPriceHistory(id)]);
   if (!p) notFound();
+  const imagePath = (await getProductImages([p.id])).get(p.id) ?? null;
+  const imageUrl = productImageUrl(imagePath);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -31,6 +36,7 @@ export default async function ProductPage({ params }: Props) {
     name: p.name,
     description: p.spec ?? p.name,
     category: p.categoryName,
+    ...(imageUrl && { image: imageUrl }),
     offers: {
       "@type": "Offer",
       url: `${siteUrl}/product/${p.id}`,
@@ -59,6 +65,7 @@ export default async function ProductPage({ params }: Props) {
           {p.groupName && <span className="text-[13px] text-muted-foreground">{p.groupName}</span>}
           <h1 className="font-display text-[30px] font-semibold leading-tight tracking-tight">{p.name}</h1>
           {p.spec && <p className="text-[17px] text-steel-500">{p.spec}</p>}
+          <ProductImage name={p.name} path={imagePath} className="aspect-[4/3] w-full max-w-[420px] rounded-xl border" />
           {p.attrs.length > 0 && (
             <dl className="card grid grid-cols-[minmax(120px,auto)_1fr] gap-x-6 gap-y-2 p-5 text-[15px]">
               {p.attrs.map((a) => (

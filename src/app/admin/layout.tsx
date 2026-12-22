@@ -9,6 +9,7 @@ const nav = [
   { href: "/admin", label: "Обзор" },
   { href: "/admin/analytics", label: "Аналитика" },
   { href: "/admin/import", label: "Загрузка прайсов" },
+  { href: "/admin/photos", label: "Фото товаров" },
   { href: "/admin/quotes", label: "КП и счета" },
   { href: "/admin/specs", label: "Спецификации" },
   { href: "/admin/reviews", label: "Отзывы" },

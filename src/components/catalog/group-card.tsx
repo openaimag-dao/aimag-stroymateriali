@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ProductImage } from "@/components/catalog/product-image";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { formatTenge } from "@/lib/money";
 import { optionCompatible, pickSku, type CatalogAttr, type CatalogGroup, type Sku } from "@/lib/catalog-types";
@@ -27,6 +28,7 @@ export function GroupCard({ group, attrs }: Props) {
 
   return (
     <article className="card flex flex-col gap-4 p-5">
+      {sku && <ProductImage name={sku.name} path={sku.imagePath} className="h-44 w-full rounded-lg" />}
       <header className="flex flex-col gap-1">
         <span className="text-[13px] text-muted-foreground">{group.categoryName}</span>
         <h2 className="text-lg font-semibold leading-snug">{group.name}</h2>

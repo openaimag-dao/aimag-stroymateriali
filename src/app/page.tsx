@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Check, Upload } from "lucide-react";
 import { categories, siteConfig, siteUrl } from "@/config/site";
 import { CategoryIcon } from "@/components/catalog/category-icon";
+import { Popular } from "@/components/catalog/popular";
+import { waLink } from "@/lib/whatsapp";
 
 const steps = [
   { title: "Вход по БИН", text: "Введите БИН или ИИН — реквизиты компании заполнятся сами." },
@@ -30,6 +32,14 @@ const orgJsonLd = {
   currenciesAccepted: "KZT",
 };
 
+export const dynamic = "force-dynamic";
+
+const calculators = [
+  { href: "/calc/roof", title: "Кровля", text: "Листы, доборные и саморезы по размерам скатов" },
+  { href: "/calc/walls", title: "Гипсокартон и штукатурка", text: "ГКЛ, профиль, крепёж и смеси по площади стен" },
+  { href: "/calc/foundation", title: "Фундамент", text: "Бетон и арматура по размерам ленты или плиты" },
+];
+
 export default function HomePage() {
   return (
     <>
@@ -49,6 +59,14 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-3">
             <Link href="/catalog" className="btn-signal h-[52px] px-6 text-base">Перейти в каталог</Link>
             <Link href="/spec" className="btn-outline h-[52px] px-6 text-base">Загрузить спецификацию</Link>
+            <a
+              href={waLink("Здравствуйте! Нужны стройматериалы, посчитайте, пожалуйста.")}
+              target="_blank"
+              rel="noopener"
+              className="btn-outline h-[52px] px-6 text-base"
+            >
+              Написать в WhatsApp
+            </a>
           </div>
           <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-2.5 text-[15px] text-steel-700">
             {[`Цены с НДС ${siteConfig.vatPct}%`, "КП и счёт в PDF", `Ответ на заявку за ${siteConfig.specResponseMinutes} минут`].map((t) => (
@@ -80,6 +98,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <Popular />
+
       <section aria-labelledby="cat-h" className="container pb-16 pt-6">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="cat-h" className="font-display text-3xl font-semibold tracking-tight">Категории</h2>
@@ -93,6 +113,18 @@ export default function HomePage() {
               </span>
               <span className="text-[19px] font-semibold">{c.name}</span>
               <span className="text-sm leading-relaxed text-muted-foreground">{c.items}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="calc-h" className="container pb-16">
+        <h2 id="calc-h" className="mb-6 font-display text-3xl font-semibold tracking-tight">Посчитайте, сколько нужно</h2>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+          {calculators.map((c) => (
+            <Link key={c.href} href={c.href} className="card flex flex-col gap-2 p-6 hover:border-signal">
+              <span className="text-lg font-semibold">{c.title} →</span>
+              <span className="text-[15px] leading-relaxed text-steel-500">{c.text}</span>
             </Link>
           ))}
         </div>

@@ -9,6 +9,7 @@ import {
   type Filters,
   type Sku,
 } from "@/lib/catalog-types";
+import { getProductImages } from "@/lib/product-images";
 
 export type Product = {
   id: string;
@@ -19,6 +20,7 @@ export type Product = {
   in_stock: boolean;
   lead_time_days: number | null;
   price_tiers: { min_qty: number; price_kzt: number }[];
+  image_path?: string | null;
 };
 
 export type CatalogResult =
@@ -27,8 +29,16 @@ export type CatalogResult =
   | { status: "login_required" }
   | { status: "error"; message: string };
 
-/** Flat product search (catalog ?q=). Products are readable only by signed-in users (RLS). */
+/** Добавляет к результату поиска пути фото. */
 export async function listProducts(opts: { categorySlug?: string; q?: string }): Promise<CatalogResult> {
+  const res = await queryProducts(opts);
+  if (res.status !== "ok") return res;
+  const images = await getProductImages(res.products.map((p) => p.id));
+  return { status: "ok", products: res.products.map((p) => ({ ...p, image_path: images.get(p.id) ?? null })) };
+}
+
+/** Flat product search (catalog ?q=). Products are readable only by signed-in users (RLS). */
+async function queryProducts(opts: { categorySlug?: string; q?: string }): Promise<CatalogResult> {
   const supabase = await getSupabase();
   if (!supabase) return { status: "not_configured" };
 
@@ -170,6 +180,7 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
     ];
   });
 
+  const images = await getProductImages(((productsRes.data ?? []) as Row[]).map((p) => p.id as string));
   const skusByGroup = new Map<string, Sku[]>();
   const loose: Product[] = [];
   for (const p of (productsRes.data ?? []) as Row[]) {
@@ -190,6 +201,7 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
       leadTimeDays: (p.lead_time_days as number | null) ?? null,
       tiers,
       attrs: attrsMap,
+      imagePath: images.get(p.id as string) ?? null,
     };
     if (!skuMatches(sku, filters)) continue;
     if (p.group_id) {
@@ -206,6 +218,7 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
         in_stock: sku.inStock,
         lead_time_days: sku.leadTimeDays,
         price_tiers: tiers.map((t) => ({ min_qty: t.minQty, price_kzt: t.priceKzt })),
+        image_path: sku.imagePath,
       });
     }
   }
