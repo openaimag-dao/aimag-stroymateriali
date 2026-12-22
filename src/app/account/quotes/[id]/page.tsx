@@ -56,10 +56,12 @@ export default async function QuotePage({ params, searchParams }: Props) {
           <p className="text-sm text-muted-foreground">{deliveryLabel[doc.delivery_method ?? "pickup"]}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <a href={`/api/documents/quote/${doc.id}`} target="_blank" rel="noopener" className="btn-outline">
-            <FileDown className="h-[18px] w-[18px]" aria-hidden="true" /> КП в PDF
-          </a>
-          {doc.order?.invoice_number ? (
+          {!doc.restricted && (
+            <a href={`/api/documents/quote/${doc.id}`} target="_blank" rel="noopener" className="btn-outline">
+              <FileDown className="h-[18px] w-[18px]" aria-hidden="true" /> КП в PDF
+            </a>
+          )}
+          {doc.restricted ? null : doc.order?.invoice_number ? (
             <a href={`/api/documents/invoice/${doc.order.id}`} target="_blank" rel="noopener" className="btn-signal">
               <Receipt className="h-[18px] w-[18px]" aria-hidden="true" /> Счёт № {doc.order.invoice_number} в PDF
             </a>
@@ -75,6 +77,12 @@ export default async function QuotePage({ params, searchParams }: Props) {
           <ReorderButton items={reorder.items} unavailable={reorder.unavailable} primary={expired && !doc.order?.invoice_number} />
         </div>
       </section>
+      {doc.restricted && (
+        <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+          Заявка принята. КП в PDF и счёт с реквизитами откроются после проверки вашей компании менеджером. Телефон:{" "}
+          <a href={siteConfig.phoneHref} className="font-semibold">{siteConfig.phone}</a>
+        </p>
+      )}
       {reorder.items.length > 0 && reorder.unavailable.length > 0 && (
         <p className="text-sm text-muted-foreground">
           При повторе не попадут в корзину — сняты с продажи: {reorder.unavailable.join(", ")}. Подберём замену по телефону{" "}

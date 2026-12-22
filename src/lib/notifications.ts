@@ -44,6 +44,7 @@ export async function emailQuoteToBuyer(quoteId: string, extraTo: (string | null
   if (!isEmailConfigured()) return "not_configured";
   const doc = await getQuoteDoc(quoteId);
   if (!doc) return "failed";
+  if (doc.restricted) return "not_configured"; // реквизиты не рассылаются, пока компанию не одобрили
   const to = [await companyInvoiceEmail(quoteId), ...extraTo].filter((x): x is string => Boolean(x));
   if (to.length === 0) return "no_recipient";
 

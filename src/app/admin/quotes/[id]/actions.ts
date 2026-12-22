@@ -59,3 +59,11 @@ export async function setOrderStatus(quoteId: string, orderId: string, form: For
   const sent = await emailOrderStatus(quoteId, status);
   back(quoteId, sent === "sent" ? "Статус обновлён, покупателю отправлено письмо" : sent === "not_configured" ? "Статус обновлён" : `Статус обновлён; ${emailText[sent]}`);
 }
+
+/** Открыть или закрыть компании покупателя доступ к реквизитам, КП в PDF и счетам. */
+export async function setCompanyApproval(quoteId: string, companyId: string, approved: boolean) {
+  const { supabase } = await requireStaff();
+  const { error } = await supabase.from("companies").update({ docs_approved: approved }).eq("id", companyId);
+  revalidatePath(`/admin/quotes/${quoteId}`);
+  back(quoteId, error ? error.message : approved ? "Компании открыт доступ к реквизитам и счетам" : "Доступ к реквизитам закрыт");
+}

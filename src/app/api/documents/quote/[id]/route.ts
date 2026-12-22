@@ -8,6 +8,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const doc = await getQuoteDoc(id); // RLS: only the buyer's company and staff
   if (!doc) return new Response("Not found", { status: 404 });
+  if (doc.restricted) return new Response("Документы доступны после проверки компании менеджером", { status: 403 });
 
   const pdf = await renderQuotePdf(doc);
   const f = pdfFileNames(doc, "quote");
