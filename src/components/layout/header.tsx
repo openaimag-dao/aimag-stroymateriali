@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Phone, Search } from "lucide-react";
 import { Logo } from "./logo";
 import { CartLink } from "@/components/cart/cart-link";
 import { getUser } from "@/lib/supabase/server";
@@ -11,9 +11,24 @@ export async function Header() {
   const staff = user ? await isStaff() : false;
   return (
     <header className="border-b bg-white">
-      <div className="container flex flex-wrap items-center gap-x-7 gap-y-3 py-3.5">
+      <div className="container flex flex-wrap items-center gap-x-5 gap-y-2.5 py-3 md:py-3.5">
         <Logo />
-        <form action="/catalog" role="search" className="flex min-w-0 flex-[1_1_300px]">
+        <div className="ml-auto flex items-center gap-2 md:order-last md:ml-0">
+          <a href={siteConfig.phoneHref} aria-label={`Позвонить ${siteConfig.phone}`} className="flex h-11 w-11 items-center justify-center rounded-lg border border-input md:hidden">
+            <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
+          </a>
+          <span className="inline-flex h-11 items-center rounded-lg border border-input px-3 text-[15px] font-medium md:hidden">
+            <CartLink />
+          </span>
+          {user ? (
+            <Link href="/account" className="font-semibold hover:text-signal-800">Кабинет</Link>
+          ) : (
+            <Link href="/login" className="btn-signal px-3.5 md:px-5">
+              Войти<span className="-ml-1 hidden sm:inline">по БИН</span>
+            </Link>
+          )}
+        </div>
+        <form action="/catalog" role="search" className="order-last flex min-w-0 flex-[1_1_100%] md:order-none md:flex-[1_1_180px]">
           <label htmlFor="q" className="sr-only">
             Поиск по каталогу
           </label>
@@ -28,18 +43,15 @@ export async function Header() {
             <Search className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         </form>
-        <nav aria-label="Основное меню" className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px] font-medium">
+        <nav aria-label="Основное меню" className="order-last -mx-1 flex w-full items-center gap-x-5 overflow-x-auto whitespace-nowrap px-1 py-1 text-[15px] font-medium md:order-none md:mx-0 md:w-auto md:flex-wrap md:gap-y-1.5 md:overflow-visible md:p-0">
           <Link href="/catalog" className="hover:text-signal-800">Каталог</Link>
           <Link href="/spec" className="hover:text-signal-800">Спецификация</Link>
           <Link href="/calc" className="hover:text-signal-800">Калькуляторы</Link>
-          <CartLink />
-          <a href={siteConfig.phoneHref} className="font-semibold">{siteConfig.phone}</a>
+          <span className="hidden md:inline">
+            <CartLink />
+          </span>
+          <a href={siteConfig.phoneHref} className="hidden font-semibold md:inline">{siteConfig.phone}</a>
           {staff && <Link href="/admin" className="font-semibold text-signal-800">Админка</Link>}
-          {user ? (
-            <Link href="/account" className="font-semibold hover:text-signal-800">Кабинет</Link>
-          ) : (
-            <Link href="/login" className="btn-signal">Войти по БИН</Link>
-          )}
         </nav>
       </div>
     </header>

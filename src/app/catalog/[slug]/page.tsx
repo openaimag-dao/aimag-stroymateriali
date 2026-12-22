@@ -69,7 +69,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       )}
 
       {(children.length > 0 || parent) && (
-        <nav aria-label={`Разделы: ${(parent ?? category).name}`} className="mb-6 flex flex-wrap gap-2">
+        <nav aria-label={`Разделы: ${(parent ?? category).name}`} className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:p-0">
           <SubLink href={`/catalog/${(parent ?? category).slug}`} active={!parent}>Все</SubLink>
           {(parent ? siblings : children).map((c) => (
             <SubLink key={c.slug} href={`/catalog/${c.slug}`} active={c.slug === category.slug}>
@@ -128,7 +128,7 @@ function SubLink({ href, active, children }: { href: string; active: boolean; ch
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-medium ${
+      className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium ${
         active ? "bg-steel-900 text-white" : "border border-input bg-white hover:border-steel-400"
       }`}
     >

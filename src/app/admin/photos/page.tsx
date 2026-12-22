@@ -1,15 +1,8 @@
 import { requireStaff } from "@/lib/staff";
 import { ProductImage } from "@/components/catalog/product-image";
-import { uploadProductPhoto } from "./actions";
+import { BulkUpload, PhotoUpload } from "./photo-upload";
 
-const errors: Record<string, string> = {
-  file: "Выберите файл.",
-  format: "Нужен JPG, PNG или WEBP до 3 МБ.",
-  upload: "Не удалось сохранить фото. Попробуйте ещё раз.",
-};
-
-export default async function PhotosPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
-  const sp = await searchParams;
+export default async function PhotosPage() {
   const { supabase } = await requireStaff();
   const { data } = await supabase
     .from("products")
@@ -26,12 +19,11 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
       <div>
         <h1 className="font-display text-2xl font-semibold">Фото товаров</h1>
         <p className="text-sm text-muted-foreground">
-          Без фото: {without} из {list.length}. Пока фото нет, на сайте показывается рисунок. Загружайте свои снимки или фото от
-          поставщика, на использование которых у вас есть разрешение. JPG, PNG или WEBP до 3 МБ.
+          Без фото: {without} из {list.length}. Пока фото нет, на сайте показывается рисунок. Снимайте прямо с телефона — фото уменьшается
+          само. Фото от поставщика используйте, только если он разрешил.
         </p>
       </div>
-      {sp.error && <p role="alert" className="card border-red-300 p-4 text-red-700">{errors[sp.error] ?? errors.upload}</p>}
-      {sp.saved && <p role="status" className="card border-emerald-300 p-4 text-emerald-800">Фото сохранено.</p>}
+      <BulkUpload products={list.map((p) => ({ id: p.id, sku: p.sku }))} />
       <ul className="flex flex-col gap-3">
         {list.map((p) => (
           <li key={p.id} className="card flex flex-wrap items-center gap-4 p-4">
@@ -40,17 +32,7 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
               <div className="font-semibold">{p.name}</div>
               <div className="text-[13px] text-muted-foreground">{p.sku}</div>
             </div>
-            <form action={uploadProductPhoto} className="flex flex-wrap items-center gap-3">
-              <input type="hidden" name="productId" value={p.id} />
-              <input type="hidden" name="groupId" value={p.group_id ?? ""} />
-              <input type="file" name="photo" required accept="image/jpeg,image/png,image/webp" aria-label={`Фото: ${p.name}`} className="max-w-[240px] text-sm" />
-              {p.group_id && (
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="wholeGroup" /> на все варианты
-                </label>
-              )}
-              <button type="submit" className="btn-outline">Загрузить</button>
-            </form>
+            <PhotoUpload productId={p.id} groupId={p.group_id} name={p.name} />
           </li>
         ))}
       </ul>
