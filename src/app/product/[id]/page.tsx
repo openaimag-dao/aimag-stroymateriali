@@ -80,7 +80,6 @@ export default async function ProductPage({ params }: Props) {
               <dd className="font-medium">{p.unit}</dd>
             </dl>
           )}
-          <PriceHistory points={history} current={p.priceKzt} unit={p.unit} days={PRICE_HISTORY_DAYS} />
         </section>
 
         <aside className="card flex min-w-0 flex-[1_1_320px] flex-col gap-4 p-6">
@@ -119,6 +118,8 @@ export default async function ProductPage({ params }: Props) {
           </p>
         </aside>
       </div>
+
+      <PriceHistory points={history} current={p.priceKzt} unit={p.unit} days={PRICE_HISTORY_DAYS} />
 
       {related.length > 0 && (
         <section aria-labelledby="related-h" className="flex flex-col gap-3">
