@@ -14,8 +14,13 @@ export async function getRelated(categorySlug: string, excludeId: string, limit 
   if (!category || category.id < 0) return [];
 
   async function load(ids: number[]) {
-    const { data } = await supabase!.rpc("catalog_products_public", { p_category_ids: ids });
-    return ((data ?? []) as Record<string, unknown>[]).filter((r) => r.id !== excludeId);
+    // по несколько товаров каждого вида, не весь раздел: в нём могут быть тысячи позиций
+    const [grouped, loose] = await Promise.all([
+      supabase!.rpc("catalog_grouped_public", { p_category_ids: ids }).range(0, 19),
+      supabase!.rpc("catalog_loose_public", { p_category_ids: ids, p_limit: 20, p_offset: 0 }),
+    ]);
+    const rows = [...((grouped.data ?? []) as Record<string, unknown>[]), ...((loose.data ?? []) as Record<string, unknown>[])];
+    return rows.filter((r) => r.id !== excludeId);
   }
 
   let rows = await load([category.id]);

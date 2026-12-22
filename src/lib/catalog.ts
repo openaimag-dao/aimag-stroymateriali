@@ -88,7 +88,9 @@ export type CategoryPage = {
   siblings: CategoryNode[]; // other subsections of the parent (for a subsection page)
   attrs: CatalogAttr[]; // filters/variant axes of this subsection (empty for a top section)
   groups: CatalogGroup[];
-  loose: Product[]; // products without a group (legacy flat items)
+  loose: Product[]; // one page of products without a group
+  looseTotal: number;
+  pageNo: number;
   signedIn: boolean;
   error?: string;
 };
@@ -113,14 +115,16 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
   }));
 }
 
-export async function getCategoryPage(slug: string, filters: Filters): Promise<CategoryPage | null> {
+export const PAGE_SIZE = 48;
+
+export async function getCategoryPage(slug: string, filters: Filters, pageNo = 1): Promise<CategoryPage | null> {
   const tree = await getCategoryTree();
   const category = tree.find((c) => c.slug === slug);
   if (!category) return null;
   const parent = category.parentId ? (tree.find((c) => c.id === category.parentId) ?? null) : null;
   const children = tree.filter((c) => c.parentId === category.id).sort((a, b) => a.sort - b.sort);
   const siblings = parent ? tree.filter((c) => c.parentId === parent.id).sort((a, b) => a.sort - b.sort) : [];
-  const base = { category, parent, children, siblings, attrs: [], groups: [], loose: [], signedIn: false };
+  const base = { category, parent, children, siblings, attrs: [], groups: [], loose: [], looseTotal: 0, pageNo, signedIn: false };
 
   const supabase = await getSupabase();
   if (!supabase || category.id < 0) return { ...base, status: "not_configured" };
@@ -130,7 +134,7 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
   const { data: auth } = await supabase.auth.getUser();
   const signedIn = Boolean(auth.user);
 
-  const [attrsRes, groupsRes, productsRes] = await Promise.all([
+  const [attrsRes, groupsRes, productsRes, looseRes] = await Promise.all([
     supabase
       .from("category_attributes")
       .select("is_filter, is_variant, sort, attributes(code, name, unit, kind, attribute_options(value, label, hex, sort))")
@@ -150,14 +154,19 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
             "id, name, spec, unit, price_kzt, in_stock, lead_time_days, group_id, price_tiers(min_qty, price_kzt), product_attributes(value, attributes(code))",
           )
           .in("category_id", subtreeIds)
+          .not("group_id", "is", null)
           .eq("is_active", true)
           .order("name")
           .limit(1000)
       : // гостю — те же товары с ценой продажи и оптовыми уровнями (без закупки и наценки)
-        supabase.rpc("catalog_products_public", { p_category_ids: subtreeIds }),
+        supabase.rpc("catalog_grouped_public", { p_category_ids: subtreeIds }),
+    // товары без вариантов не фильтруются по характеристикам, поэтому с фильтрами не показываются
+    Object.keys(filters).length
+      ? { data: [], error: null }
+      : supabase.rpc("catalog_loose_public", { p_category_ids: subtreeIds, p_limit: PAGE_SIZE, p_offset: (pageNo - 1) * PAGE_SIZE }),
   ]);
 
-  const err = attrsRes.error ?? groupsRes.error ?? productsRes.error;
+  const err = attrsRes.error ?? groupsRes.error ?? productsRes.error ?? looseRes.error;
   if (err) return { ...base, signedIn, status: "error", error: err.message };
 
   const attrs: CatalogAttr[] = ((attrsRes.data ?? []) as Row[]).flatMap((r) => {
@@ -179,9 +188,9 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
     ];
   });
 
-  const images = await getProductImages(((productsRes.data ?? []) as Row[]).map((p) => p.id as string));
+  const looseRows = (looseRes.data ?? []) as Row[];
+  const images = await getProductImages([...((productsRes.data ?? []) as Row[]), ...looseRows].map((p) => p.id as string));
   const skusByGroup = new Map<string, Sku[]>();
-  const loose: Product[] = [];
   for (const p of (productsRes.data ?? []) as Row[]) {
     const attrsMap: Record<string, string> = {};
     if (p.attrs && typeof p.attrs === "object") Object.assign(attrsMap, p.attrs as Record<string, string>);
@@ -207,20 +216,21 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
       const list = skusByGroup.get(p.group_id as string) ?? [];
       list.push(sku);
       skusByGroup.set(p.group_id as string, list);
-    } else {
-      loose.push({
-        id: sku.id,
-        name: sku.name,
-        spec: sku.spec,
-        unit: sku.unit,
-        price_kzt: sku.priceKzt,
-        in_stock: sku.inStock,
-        lead_time_days: sku.leadTimeDays,
-        price_tiers: tiers.map((t) => ({ min_qty: t.minQty, price_kzt: t.priceKzt })),
-        image_path: sku.imagePath,
-      });
     }
   }
+
+  const loose: Product[] = looseRows.map((p) => ({
+    id: p.id as string,
+    name: p.name as string,
+    spec: (p.spec as string | null) ?? null,
+    unit: p.unit as string,
+    price_kzt: Number(p.price_kzt),
+    in_stock: Boolean(p.in_stock),
+    lead_time_days: (p.lead_time_days as number | null) ?? null,
+    price_tiers: ((p.tiers as Row[]) ?? []).map((t) => ({ min_qty: Number(t.min_qty), price_kzt: Number(t.price_kzt) })),
+    image_path: images.get(p.id as string) ?? null,
+  }));
+  const looseTotal = Number(looseRows[0]?.total ?? 0);
 
   const hasFilters = Object.keys(filters).length > 0;
   const groups: CatalogGroup[] = ((groupsRes.data ?? []) as Row[])
@@ -234,5 +244,5 @@ export async function getCategoryPage(slug: string, filters: Filters): Promise<C
     // with filters on, hide groups that have no matching variant (guests see all — no variant data)
     .filter((g) => !hasFilters || g.skus.length > 0);
 
-  return { ...base, status: "ok", signedIn, attrs, groups, loose };
+  return { ...base, status: "ok", signedIn, attrs, groups, loose, looseTotal };
 }

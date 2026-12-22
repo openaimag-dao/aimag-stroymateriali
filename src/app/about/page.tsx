@@ -35,8 +35,8 @@ function plural(n: number, one: string, few: string, many: string) {
 async function loadData() {
   const supabase = await getSupabase();
   if (!supabase) return { reviews: [] as Review[], productCount: 0 };
-  const [rev, ids] = await Promise.all([supabase.rpc("reviews_public", { p_limit: 100 }), supabase.rpc("catalog_product_ids")]);
-  return { reviews: (rev.data ?? []) as Review[], productCount: Array.isArray(ids.data) ? ids.data.length : 0 };
+  const [rev, ids] = await Promise.all([supabase.rpc("reviews_public", { p_limit: 100 }), supabase.rpc("catalog_product_ids", {}, { count: "exact", head: true })]);
+  return { reviews: (rev.data ?? []) as Review[], productCount: ids.count ?? 0 };
 }
 
 export default async function AboutPage() {
