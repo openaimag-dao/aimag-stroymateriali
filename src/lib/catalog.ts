@@ -167,7 +167,10 @@ export async function getCategoryPage(slug: string, filters: Filters, pageNo = 1
   ]);
 
   const err = attrsRes.error ?? groupsRes.error ?? productsRes.error ?? looseRes.error;
-  if (err) return { ...base, signedIn, status: "error", error: err.message };
+  if (err) {
+    console.error("catalog section failed", slug, err.message); // покупателю показываем общий текст
+    return { ...base, signedIn, status: "error", error: err.message };
+  }
 
   const attrs: CatalogAttr[] = ((attrsRes.data ?? []) as Row[]).flatMap((r) => {
     const a = (Array.isArray(r.attributes) ? r.attributes[0] : r.attributes) as Row | null;

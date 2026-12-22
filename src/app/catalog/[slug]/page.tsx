@@ -86,7 +86,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       {page.status === "not_configured" && (
         <Notice title="База ещё не подключена">Подразделы, фильтры и товары появятся после подключения Supabase.</Notice>
       )}
-      {page.status === "error" && <Notice title="Не удалось загрузить раздел">{page.error}</Notice>}
+      {page.status === "error" && <Notice title="Не удалось загрузить раздел">Обновите страницу или напишите нам в WhatsApp — пришлём цены.</Notice>}
 
       {page.status === "ok" && (
         <div className="flex flex-wrap items-start gap-6">
