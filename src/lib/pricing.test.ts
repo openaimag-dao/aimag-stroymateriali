@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sellingPrice, totals, unitPriceForQty } from "./pricing";
+import { nextTier, sellingPrice, totals, unitPriceForQty } from "./pricing";
 import { isValidBin } from "./bin";
 
 describe("sellingPrice", () => {
@@ -43,5 +43,15 @@ describe("isValidBin", () => {
   it("rejects a wrong check digit or length", () => {
     expect(isValidBin("890922301638")).toBe(false);
     expect(isValidBin("12345")).toBe(false);
+  });
+});
+
+describe("nextTier", () => {
+  const tiers = [{ minQty: 100, priceKzt: 80 }, { minQty: 10, priceKzt: 90 }];
+  it("returns the closest tier that lowers the price", () => {
+    expect(nextTier(100, tiers, 1)).toEqual({ minQty: 10, priceKzt: 90 });
+    expect(nextTier(100, tiers, 10)).toEqual({ minQty: 100, priceKzt: 80 });
+    expect(nextTier(100, tiers, 100)).toBeNull();
+    expect(nextTier(70, tiers, 1)).toBeNull();
   });
 });

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { FileText, Trash2 } from "lucide-react";
 import { useCart } from "./cart-provider";
-import { totals } from "@/lib/pricing";
+import { nextTier, totals, unitPriceForQty } from "@/lib/pricing";
 import { formatTenge } from "@/lib/money";
 import { siteConfig } from "@/config/site";
-import { checkout, estimateDelivery } from "@/app/cart/actions";
+import { cartPrices, checkout, estimateDelivery, type CartPrice } from "@/app/cart/actions";
 import { cityDeliveryNote, formatWeight, type DeliveryEstimate } from "@/lib/delivery";
 import { cartMessage, waLink } from "@/lib/whatsapp";
 
@@ -29,6 +29,20 @@ export function CartView({ status }: { status: CheckoutStatus }) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const [estimate, setEstimate] = useState<DeliveryEstimate | null>(null);
+
+  // цены в корзине запомнены при добавлении — сверяем с каталогом и применяем оптовые
+  const [prices, setPrices] = useState<Record<string, CartPrice> | null>(null);
+  const idsKey = items.map((i) => i.productId).join(",");
+  useEffect(() => {
+    if (!idsKey) return;
+    let cancelled = false;
+    cartPrices(idsKey.split(","))
+      .then((res) => !cancelled && setPrices(res))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [idsKey]);
 
   // вес и стоимость доставки пересчитываются при изменении корзины (с небольшой задержкой при вводе количества)
   const cartKey = items.map((i) => `${i.productId}:${i.qty}`).join(",");
@@ -83,7 +97,19 @@ export function CartView({ status }: { status: CheckoutStatus }) {
     );
   }
 
-  const t = totals(items.map((i) => ({ qty: i.qty, unitPriceKzt: i.priceKzt })));
+  const lines = items.map((i) => {
+    const p = prices?.[i.productId];
+    return {
+      ...i,
+      gone: Boolean(prices) && !p,
+      priceKzt: p ? unitPriceForQty(p.priceKzt, p.tiers, i.qty) : i.priceKzt,
+      discounted: p ? unitPriceForQty(p.priceKzt, p.tiers, i.qty) < p.priceKzt : false,
+      next: p ? nextTier(p.priceKzt, p.tiers, i.qty) : null,
+    };
+  });
+  const available = lines.filter((i) => !i.gone);
+  const hasGone = available.length < lines.length;
+  const t = totals(available.map((i) => ({ qty: i.qty, unitPriceKzt: i.priceKzt })));
 
   return (
     <div className="flex flex-wrap items-start gap-6">
@@ -100,11 +126,18 @@ export function CartView({ status }: { status: CheckoutStatus }) {
               </tr>
             </thead>
             <tbody className="block md:table-row-group">
-              {items.map((i) => (
+              {lines.map((i) => (
                 <tr key={i.productId} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-t border-steel-100 px-4 py-3 first:border-t-0 md:table-row md:p-0 md:first:border-t">
                   <td className="font-semibold md:px-5 md:py-4">
                     {i.name}
                     <span className="block text-[13px] font-normal text-muted-foreground md:hidden">{formatTenge(i.priceKzt)} за {i.unit}</span>
+                    {i.gone && <span className="block text-[13px] font-normal text-red-700">Снят с продажи — удалите из корзины</span>}
+                    {i.discounted && <span className="block text-[13px] font-normal text-emerald-800">Применена оптовая цена</span>}
+                    {i.next && (
+                      <span className="block text-[13px] font-normal text-muted-foreground">
+                        от {i.next.minQty} {i.unit} — {formatTenge(i.next.priceKzt)}
+                      </span>
+                    )}
                   </td>
                   <td className="col-start-1 row-start-2 md:px-3 md:py-4">
                     <label className="flex items-center gap-2">
@@ -186,10 +219,10 @@ export function CartView({ status }: { status: CheckoutStatus }) {
         </dl>
         {status === "ready" && (
           <>
-            <button type="button" disabled={pending} onClick={() => submit(true)} className="btn-signal h-[52px] text-base">
+            <button type="button" disabled={pending || hasGone} onClick={() => submit(true)} className="btn-signal h-[52px] text-base">
               {pending ? "Формируем документы…" : "Выставить счёт на оплату"}
             </button>
-            <button type="button" disabled={pending} onClick={() => submit(false)} className="btn-outline h-[52px] text-base">
+            <button type="button" disabled={pending || hasGone} onClick={() => submit(false)} className="btn-outline h-[52px] text-base">
               <FileText className="h-[18px] w-[18px]" aria-hidden="true" /> Получить КП в PDF
             </button>
           </>
@@ -204,7 +237,7 @@ export function CartView({ status }: { status: CheckoutStatus }) {
           <Link href="/account" className="btn-signal h-[52px] text-base">Указать данные компании</Link>
         )}
         <a
-          href={waLink(cartMessage(items, deliveries.find((d) => d.id === delivery)?.name))}
+          href={waLink(cartMessage(available, deliveries.find((d) => d.id === delivery)?.name))}
           target="_blank"
           rel="noopener"
           className="btn-outline h-12 text-[15px]"
@@ -215,7 +248,7 @@ export function CartView({ status }: { status: CheckoutStatus }) {
           <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>
         )}
         <p className="text-[13px] leading-relaxed text-muted-foreground">
-          КП действует {siteConfig.quoteValidDays} дней. Оптовая цена по объёму применяется при выставлении. Товар под заказ — по 100%
+          КП действует {siteConfig.quoteValidDays} дней. Оптовая цена по объёму уже учтена, персональная скидка — в КП. Товар под заказ — по 100%
           предоплате. Вопросы: <a href={siteConfig.phoneHref} className="font-semibold text-foreground">{siteConfig.phone}</a>
         </p>
       </aside>

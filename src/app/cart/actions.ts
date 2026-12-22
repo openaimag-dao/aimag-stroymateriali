@@ -57,6 +57,28 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
   return { quoteId: quoteId as string, invoiceErrorCode };
 }
 
+export type CartPrice = { priceKzt: number; tiers: { minQty: number; priceKzt: number }[] };
+
+/** Текущие цены и оптовые уровни для корзины; товара нет в ответе — он снят с продажи. null — не удалось проверить. */
+export async function cartPrices(ids: string[]): Promise<Record<string, CartPrice> | null> {
+  const parsed = z.array(z.string().uuid()).min(1).max(200).safeParse(ids);
+  if (!parsed.success) return null;
+  const supabase = await getSupabase();
+  if (!supabase) return null;
+  const rows = await Promise.all(parsed.data.map((id) => supabase.rpc("catalog_product_public", { p_id: id })));
+  if (rows.some((r) => r.error)) return null;
+  const out: Record<string, CartPrice> = {};
+  rows.forEach((res, n) => {
+    const r = (res.data as { price_kzt: number; tiers: { min_qty: number; price_kzt: number }[] | null }[] | null)?.[0];
+    if (!r) return;
+    out[parsed.data[n]] = {
+      priceKzt: Number(r.price_kzt),
+      tiers: (r.tiers ?? []).map((t) => ({ minQty: Number(t.min_qty), priceKzt: Number(t.price_kzt) })),
+    };
+  });
+  return out;
+}
+
 const estimateSchema = z
   .array(z.object({ productId: z.string().uuid(), qty: z.number().positive().max(1_000_000) }))
   .min(1)
