@@ -42,6 +42,12 @@ export function unitPriceForQty(basePriceKzt: number, tiers: PriceTier[], qty: n
   return best;
 }
 
+/** The closest tier that would make the unit price lower than it is at this quantity. */
+export function nextTier(basePriceKzt: number, tiers: PriceTier[], qty: number): PriceTier | null {
+  const now = unitPriceForQty(basePriceKzt, tiers, qty);
+  return tiers.filter((t) => t.minQty > qty && t.priceKzt < now).sort((a, b) => a.minQty - b.minQty)[0] ?? null;
+}
+
 export type Line = { qty: number; unitPriceKzt: number };
 
 /** Totals for a КП/счёт. Prices already include VAT; VAT is extracted from the gross. */

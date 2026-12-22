@@ -6,7 +6,7 @@ export type CartItem = {
   productId: string;
   name: string;
   unit: string;
-  priceKzt: number; // base price with VAT; tiers are applied server-side when the КП is issued
+  priceKzt: number; // base price with VAT when added; the cart page re-reads the current price and tiers
   qty: number;
 };
 
