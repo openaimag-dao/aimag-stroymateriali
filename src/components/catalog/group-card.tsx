@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ProductImage } from "@/components/catalog/product-image";
 import { AddToCart } from "@/components/cart/add-to-cart";
-import { formatTenge } from "@/lib/money";
+import { formatTenge, isOnRequest, ON_REQUEST } from "@/lib/money";
+import { AskPrice } from "@/components/catalog/ask-price";
 import { optionCompatible, pickSku, type CatalogAttr, type CatalogGroup, type Sku } from "@/lib/catalog-types";
 
 type Props = { group: CatalogGroup; attrs: CatalogAttr[]; signedIn?: boolean };
@@ -98,7 +99,11 @@ export function GroupCard({ group, attrs }: Props) {
 
           <div className="flex flex-wrap items-end justify-between gap-4 border-t pt-4">
             <div className="flex flex-col gap-1">
-              {sku.priceKzt === null ? (
+              {isOnRequest(sku.priceKzt) ? (
+                <span className="text-base font-semibold">
+                  {ON_REQUEST}<span className="font-medium text-muted-foreground"> · за {sku.unit}</span>
+                </span>
+              ) : sku.priceKzt === null ? (
                 <span className="text-base font-semibold">
                   Цена после входа<span className="font-medium text-muted-foreground"> · за {sku.unit}</span>
                 </span>
@@ -127,7 +132,9 @@ export function GroupCard({ group, attrs }: Props) {
                 </span>
               )}
             </div>
-            {sku.priceKzt === null ? (
+            {isOnRequest(sku.priceKzt) ? (
+              <AskPrice productId={sku.id} name={sku.name} />
+            ) : sku.priceKzt === null ? (
               <Link href="/login" className="btn-signal">Войти и узнать цену</Link>
             ) : (
               <AddToCart key={sku.id} productId={sku.id} name={sku.name} unit={sku.unit} priceKzt={sku.priceKzt} />

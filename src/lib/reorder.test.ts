@@ -33,3 +33,13 @@ describe("buildReorder", () => {
     expect(r.items[0].qty).toBe(150);
   });
 });
+
+describe("buildReorder and «по запросу»", () => {
+  it("does not put a product without a price into the cart", () => {
+    const res = buildReorder(
+      [{ product_id: "a", name: "Арматура", unit: "т", qty: 1 }],
+      [{ id: "a", name: "Арматура", unit: "т", price_kzt: 0, is_active: true }],
+    );
+    expect(res).toEqual({ items: [], unavailable: ["Арматура"] });
+  });
+});

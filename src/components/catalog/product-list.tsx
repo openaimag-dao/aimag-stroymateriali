@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CatalogResult } from "@/lib/catalog";
-import { formatTenge } from "@/lib/money";
+import { formatTenge, isOnRequest, ON_REQUEST } from "@/lib/money";
+import { AskPrice } from "@/components/catalog/ask-price";
 import { ProductImage } from "@/components/catalog/product-image";
 import { AddToCart } from "@/components/cart/add-to-cart";
 
@@ -30,7 +31,7 @@ export function ProductList({ result }: { result: CatalogResult }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {result.products.some((p) => p.price_kzt !== null) && (
+      {result.products.some((p) => p.price_kzt !== null && !isOnRequest(p.price_kzt)) && (
         <p className="text-sm text-muted-foreground">Цены с НДС 16%. Оптовая цена применяется автоматически от указанного объёма.</p>
       )}
       {result.products.map((p) => {
@@ -55,7 +56,12 @@ export function ProductList({ result }: { result: CatalogResult }) {
                 </span>
               )}
             </div>
-            {p.price_kzt === null ? (
+            {isOnRequest(p.price_kzt) ? (
+              <>
+                <span className="flex-[0_1_200px] text-base font-semibold">{ON_REQUEST}</span>
+                <AskPrice productId={p.id} name={p.name} />
+              </>
+            ) : p.price_kzt === null ? (
               <>
                 <span className="flex-[0_1_200px] text-base font-semibold">Цена после входа</span>
                 <Link href="/login" className="btn-signal">Войти и узнать цену</Link>

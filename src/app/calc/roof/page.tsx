@@ -24,7 +24,8 @@ async function loadProducts(): Promise<CalcProduct[]> {
       if (!cat) return [];
       const { data, error } = await supabase.rpc("catalog_products_public", { p_category_ids: [cat.id] });
       if (error || !data) return [];
-      return (data as { id: string; name: string; unit: string; price_kzt: number | string; attrs: Record<string, string> | null }[]).map(
+      const priced = (data as { price_kzt: number | string }[]).filter((r) => Number(r.price_kzt) > 0);
+      return (priced as unknown as { id: string; name: string; unit: string; price_kzt: number | string; attrs: Record<string, string> | null }[]).map(
         (r): CalcProduct => ({
           id: r.id,
           name: r.name,
