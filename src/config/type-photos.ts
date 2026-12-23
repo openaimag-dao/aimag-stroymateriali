@@ -18,4 +18,7 @@ export const typePhotos: Record<string, { author: string | null; license: string
   "wrench": {"author": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://en.wikipedia.org/wiki/File:Gedore_No._7_combination_wrenches_6%E2%80%9319_mm.jpg"},
   "tape-measure": {"author": "Klein Tools", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://en.wikipedia.org/wiki/File:Tape_Measure_25%27_Klein_Tools.jpg"},
   "screwdriver": {"author": "Fcb981 at English Wikipedia", "license": "GFDL", "licenseUrl": "http://www.gnu.org/copyleft/fdl.html", "source": "https://en.wikipedia.org/wiki/File:Screw_Driver_display.jpg"},
+  "switch": {"author": "JuliaFromIT", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:3-gang_lightswitch.jpg"},
+  "panel": {"author": "Marco d'Itri", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "source": "https://commons.wikimedia.org/wiki/File:Neat_wiring_%28505650307%29.jpg"},
+  "cable": {"author": "Pawarbhushan", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Power_cables.jpg"},
 };
