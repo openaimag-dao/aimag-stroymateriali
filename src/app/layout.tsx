@@ -12,18 +12,15 @@ const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", 
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} — стройматериалы оптом для ТОО и ИП`,
+    default: `Стройматериалы оптом в ${siteConfig.city}е для ТОО и ИП · ${siteConfig.name}`,
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
   metadataBase: new URL(siteUrl),
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "ru_KZ",
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — стройматериалы оптом для ТОО и ИП`,
-    description: siteConfig.description,
   },
 };
 

@@ -13,6 +13,7 @@ import { isSamplePhoto, productImageUrl } from "@/lib/product-art";
 import { ProductImage } from "@/components/catalog/product-image";
 import { waLink } from "@/lib/whatsapp";
 import { getRelated } from "@/lib/related";
+import { breadcrumbJsonLd, clip, jsonLdHtml, openGraphFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const onRequest = isOnRequest(p.priceKzt);
   const title = onRequest ? `${p.name} — купить оптом, цена по запросу` : `${p.name} — цена ${formatTenge(p.priceKzt)} за ${p.unit}`;
   const price = onRequest ? "Цену сообщим по запросу" : `Цена с НДС ${formatTenge(p.priceKzt)} за ${p.unit}`;
-  const description = `${p.name}${p.spec ? `, ${p.spec}` : ""}. ${price} в ${siteConfig.city}е, КП и счёт для ТОО и ИП, доставка по Казахстану.`;
-  return { title, description, alternates: { canonical: `/product/${p.id}` }, openGraph: { title, description, type: "website" } };
+  const description = `${clip(`${p.name}${p.spec ? `, ${p.spec}` : ""}`, 90)}. ${price} в ${siteConfig.city}е, КП и счёт для ТОО и ИП, доставка по Казахстану.`;
+  return { title, description, alternates: { canonical: `/product/${p.id}` }, openGraph: openGraphFor(title, description, `/product/${p.id}`) };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -58,7 +59,19 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="container flex flex-col gap-6 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdHtml(
+          breadcrumbJsonLd([
+            { name: "Главная", path: "" },
+            { name: "Каталог", path: "/catalog" },
+            ...(p.parentSlug ? [{ name: p.parentName ?? "", path: `/catalog/${p.parentSlug}` }] : []),
+            { name: p.categoryName, path: `/catalog/${p.categorySlug}` },
+            { name: p.name, path: `/product/${p.id}` },
+          ]),
+        )}
+      />
       <nav aria-label="Хлебные крошки" className="text-sm text-muted-foreground">
         <Link href="/">Главная</Link> / <Link href="/catalog">Каталог</Link> /{" "}
         {p.parentSlug && (

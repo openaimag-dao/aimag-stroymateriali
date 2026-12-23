@@ -8,6 +8,7 @@ import { GroupCard } from "@/components/catalog/group-card";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { Pagination } from "@/components/catalog/pagination";
 import { parsePage } from "@/lib/paging";
+import { breadcrumbJsonLd, categoryDescription, jsonLdHtml, openGraphFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -28,12 +29,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const page = await getCategoryPage(slug, {});
   if (!page) return { title: "Каталог" };
   const name = page.category.name;
-  const parts = page.children.length ? `: ${page.children.map((c) => c.name.toLowerCase()).join(", ")}` : "";
-  return {
-    title: `${name} оптом в Шымкенте${pageNo > 1 ? ` — страница ${pageNo}` : ""}`,
-    description: `${name} оптом${parts}. Цены с НДС для ТОО и ИП, оптовые скидки от объёма, КП и счёт за минуты, доставка по Казахстану.`,
-    alternates: { canonical: `/catalog/${page.category.slug}${pageNo > 1 ? `?page=${pageNo}` : ""}` },
-  };
+  const title = `${name} оптом в Шымкенте${pageNo > 1 ? ` — страница ${pageNo}` : ""}`;
+  const examples = [...page.groups.map((g) => g.name), ...page.loose.map((p) => p.name)];
+  const description = categoryDescription(name, page.children.map((c) => c.name), examples);
+  const path = `/catalog/${page.category.slug}${pageNo > 1 ? `?page=${pageNo}` : ""}`;
+  return { title, description, alternates: { canonical: path }, openGraph: openGraphFor(title, description, path) };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
@@ -49,6 +49,17 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <div className="container py-7">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdHtml(
+          breadcrumbJsonLd([
+            { name: "Главная", path: "" },
+            { name: "Каталог", path: "/catalog" },
+            ...(parent ? [{ name: parent.name, path: `/catalog/${parent.slug}` }] : []),
+            { name: category.name, path: action },
+          ]),
+        )}
+      />
       <nav aria-label="Хлебные крошки" className="mb-3 text-sm text-muted-foreground">
         <Link href="/">Главная</Link> / <Link href="/catalog">Каталог</Link>
         {parent && (
