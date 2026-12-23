@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Check, Upload } from "lucide-react";
 import { categories, siteConfig, siteUrl } from "@/config/site";
 import { CategoryIcon } from "@/components/catalog/category-icon";
@@ -34,6 +35,7 @@ const orgJsonLd = {
 };
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const calculators = [
   { href: "/calc/roof", title: "Кровля", text: "Листы, доборные и саморезы по размерам скатов" },

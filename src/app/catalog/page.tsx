@@ -7,12 +7,17 @@ import { CategoryIcon } from "@/components/catalog/category-icon";
 import { CategoryPhoto } from "@/components/catalog/category-photo";
 import { waLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Каталог стройматериалов оптом",
-  description:
-    "Кровля, фасад, трубы и сантехника, кабель, сухие смеси, утеплитель и металлопрокат оптом в Шымкенте. Цены с НДС для ТОО и ИП, КП и счёт за минуты, доставка по Казахстану.",
-  alternates: { canonical: "/catalog" },
-};
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
+  const { q } = await searchParams;
+  // страницы поиска в индекс не нужны: их бесконечно много
+  if (q) return { title: `Поиск: ${q}`, robots: { index: false, follow: true } };
+  return {
+    title: "Каталог стройматериалов оптом",
+    description:
+      "Кровля, фасад, трубы и сантехника, кабель, сухие смеси, утеплитель и металлопрокат оптом в Шымкенте. Цены с НДС для ТОО и ИП, КП и счёт за минуты, доставка по Казахстану.",
+    alternates: { canonical: "/catalog" },
+  };
+}
 export const dynamic = "force-dynamic";
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
