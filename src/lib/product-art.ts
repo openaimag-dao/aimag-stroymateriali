@@ -44,7 +44,16 @@ export function artColor(name: string): string | null {
   return code ? (ral[code] ?? null) : null;
 }
 
+/** Фото для примера (по типу товара или разделу), а не снимок самого товара. */
+export function isSamplePhoto(path: string | null | undefined): boolean {
+  return /^(type|category):/.test(path ?? "");
+}
+
 export function productImageUrl(path: string | null | undefined): string | null {
+  if (path && isSamplePhoto(path)) {
+    const [kind, slug] = path.split(":");
+    return `/${kind === "type" ? "types" : "categories"}/${slug}.jpg`;
+  }
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return path && base ? `${base}/storage/v1/object/public/product-images/${path}` : null;
 }

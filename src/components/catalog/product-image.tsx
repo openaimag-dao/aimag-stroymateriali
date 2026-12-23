@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { artColor, artKind, productImageUrl, type ArtKind } from "@/lib/product-art";
+import { artColor, artKind, isSamplePhoto, productImageUrl, type ArtKind } from "@/lib/product-art";
 
 const D = "#2c3849"; // steel-800
 const M = "#9caebf"; // steel-300
@@ -43,6 +43,15 @@ type Props = { name: string; path?: string | null; className?: string };
 /** Фото товара; пока фото нет — своя иллюстрация по типу товара. */
 export function ProductImage({ name, path, className = "" }: Props) {
   const url = productImageUrl(path);
+  if (url && isSamplePhoto(path)) {
+    return (
+      <span className={`relative block shrink-0 overflow-hidden bg-steel-50 ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[10px] leading-4 text-white">фото для примера</span>
+      </span>
+    );
+  }
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt={name} loading="lazy" decoding="async" className={`bg-white object-contain ${className}`} />;
