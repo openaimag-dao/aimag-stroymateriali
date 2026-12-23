@@ -5,6 +5,7 @@ import { getPriceHistory, getProductPage, PRICE_HISTORY_DAYS } from "@/lib/produ
 import { PriceHistory } from "@/components/catalog/price-history";
 import { formatTenge, isOnRequest, ON_REQUEST } from "@/lib/money";
 import { AskPrice } from "@/components/catalog/ask-price";
+import { LeadForm } from "@/components/leads/lead-form";
 import { siteConfig, siteUrl } from "@/config/site";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { getProductImages } from "@/lib/product-images";
@@ -120,7 +121,10 @@ export default async function ProductPage({ params }: Props) {
             <span className="badge self-start bg-amber-50 text-amber-900">Под заказ{p.leadTimeDays ? ` · ${p.leadTimeDays} дн.` : ""}</span>
           )}
           {onRequest ? (
-            <AskPrice productId={p.id} name={p.name} />
+            <>
+              <AskPrice productId={p.id} name={p.name} />
+              <LeadForm items={[{ productId: p.id }]} title="Или перезвоним сами" hint="Напишите количество в комментарии — посчитаем цену." />
+            </>
           ) : (
             <>
               <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.priceKzt} />

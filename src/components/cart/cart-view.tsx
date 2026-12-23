@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { FileText, Trash2 } from "lucide-react";
 import { useCart } from "./cart-provider";
+import { LeadForm } from "@/components/leads/lead-form";
 import { nextTier, totals, unitPriceForQty } from "@/lib/pricing";
 import { formatTenge } from "@/lib/money";
 import { siteConfig } from "@/config/site";
@@ -244,6 +245,7 @@ export function CartView({ status }: { status: CheckoutStatus }) {
         >
           Отправить заказ в WhatsApp
         </a>
+        {status !== "ready" && available.length > 0 && <LeadForm items={available.slice(0, 100).map((i) => ({ productId: i.productId, qty: i.qty }))} />}
         {error && (
           <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>
         )}
