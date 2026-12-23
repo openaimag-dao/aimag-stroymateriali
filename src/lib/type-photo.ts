@@ -6,6 +6,9 @@ import { typePhotos } from "@/config/type-photos";
  * Порядок правил важен. `scope` ограничивает правило разделом, чтобы «лента» или «коробка» не путались.
  */
 const rules: [slug: string, re: RegExp, scope?: string][] = [
+  // пускорегулирующая аппаратура: своего фото нет, и фото лампы ей не подходит
+  ["ballast", /дроссель|стартер/i, "electro"],
+  ["terminal", /клемм/i, "electro"],
   ["helmet", /(^|\s)каск[аи]([\s,]|$)/i, "ppe"],
   ["gloves", /перчат|рукавиц|краги/i],
   ["respirator", /респиратор|маска защит/i],
@@ -67,8 +70,7 @@ const rules: [slug: string, re: RegExp, scope?: string][] = [
 const bySection: Record<string, string> = {
   "el-sockets": "socket",
   "el-breakers": "breaker",
-  "el-fittings": "terminal",
-  "el-lighting": "luminaire",
+  "el-lighting": "lamp",
   "el-boards": "panel",
   "el-cable": "cable",
   "el-channels": "raceway",

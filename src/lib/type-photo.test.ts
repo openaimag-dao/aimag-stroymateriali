@@ -28,3 +28,10 @@ describe("правила подбора по названию", () => {
     expect(photo("УЗО-неизвестное трансформатор", "el-other")).toBe("category:electro");
   });
 });
+
+describe("арматура для кабеля", () => {
+  it("клеммник получают только клеммы, муфта остаётся с фото раздела", () => {
+    expect(typePhotoPath("Клеммник 12-парный", "el-fittings", "electro")).toBe("type:terminal");
+    expect(typePhotoPath("4ПСТ 1-70/120 муфта", "el-fittings", "electro")).toBe("category:electro");
+  });
+});

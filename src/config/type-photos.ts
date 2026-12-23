@@ -21,4 +21,6 @@ export const typePhotos: Record<string, { author: string | null; license: string
   "switch": {"author": "JuliaFromIT", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:3-gang_lightswitch.jpg"},
   "panel": {"author": "Marco d'Itri", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "source": "https://commons.wikimedia.org/wiki/File:Neat_wiring_%28505650307%29.jpg"},
   "cable": {"author": "Pawarbhushan", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Power_cables.jpg"},
+  "terminal": {"author": "C J Cowie at English Wikipedia", "license": "CC BY-SA 3.0", "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/", "source": "https://en.wikipedia.org/wiki/File:Terminal_Blocks_01CJC.png"},
+  "street-light": {"author": "Cgwalther", "license": "CC BY-SA 2.5", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5", "source": "https://en.wikipedia.org/wiki/File:Led_streetlight.jpg"},
 };
