@@ -35,3 +35,13 @@ describe("арматура для кабеля", () => {
     expect(typePhotoPath("4ПСТ 1-70/120 муфта", "el-fittings", "electro")).toBe("category:electro");
   });
 });
+
+describe("исключения по названию", () => {
+  it("не даёт чужое фото похожим названиям", () => {
+    expect(typePhotoPath("Терм. изол. перчатка 4ТПИ-25/50", "el-cable", "electro")).not.toBe("type:gloves");
+    expect(typePhotoPath("Отбойный молоток 1700 Вт", "power-tools", "tools")).not.toBe("type:hammer");
+    expect(typePhotoPath("Жидкие гвозди 300 мл", "foam-sealants", "paint")).toBe("type:sealant");
+    expect(typePhotoPath("Колеса для тачки", "hand-tools", "tools")).not.toBe("type:scaffold");
+    expect(typePhotoPath("Перчатки ПВХ", "gloves", "ppe")).toBe("type:gloves");
+  });
+});

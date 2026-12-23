@@ -5,7 +5,9 @@ export default async function AdminHome() {
   const { supabase } = await requireStaff();
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Almaty" });
 
-  const [products, quotesToday, unpaid, specs, sellers] = await Promise.all([
+  const [leads, noPrice, products, quotesToday, unpaid, specs, sellers] = await Promise.all([
+    supabase.from("leads").select("id", { count: "exact", head: true }).eq("done", false),
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("is_active", true).lte("price_kzt", 0),
     supabase.from("products").select("id", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("quotes").select("id", { count: "exact", head: true }).gte("created_at", `${today}T00:00:00+05:00`),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "awaiting_payment"),
@@ -15,7 +17,9 @@ export default async function AdminHome() {
 
   const missingBank = (sellers.data ?? []).filter((s) => !s.iban);
   const tiles = [
+    { label: "Новых заявок на звонок", value: leads.count ?? 0, href: "/admin/leads" },
     { label: "Товаров в каталоге", value: products.count ?? 0, href: "/admin/products" },
+    { label: "Товаров без цены", value: noPrice.count ?? 0, href: "/admin/products?noprice=1" },
     { label: "КП за сегодня", value: quotesToday.count ?? 0, href: "/admin/quotes" },
     { label: "Счетов ждут оплаты", value: unpaid.count ?? 0, href: "/admin/quotes" },
     { label: "Спецификаций в работе", value: specs.count ?? 0, href: "/admin/specs" },
