@@ -75,6 +75,13 @@ export function staffSpecEmail(d: { companyTitle: string; fileName: string; admi
   return { subject, text, html: layout(subject, paragraphs, { url: d.adminUrl, label: "Открыть спецификации" }) };
 }
 
+export function staffLeadEmail(d: { name: string; phone: string; comment: string; items: string[]; adminUrl: string }): EmailContent {
+  const subject = `Заявка на звонок — ${d.name}, +${d.phone}`;
+  const paragraphs = [`${d.name} просит перезвонить: +${d.phone}.`, ...(d.comment ? [`Комментарий: ${d.comment}`] : []), ...d.items];
+  const text = [subject, "", ...paragraphs, "", d.adminUrl].join("\n");
+  return { subject, text, html: layout(subject, paragraphs, { url: d.adminUrl, label: "Открыть заявки" }) };
+}
+
 export function inviteEmail(d: { companyTitle: string; role: string; loginUrl: string; email: string }): EmailContent {
   const subject = `Приглашение в кабинет ${d.companyTitle} — ${siteConfig.name}`;
   const paragraphs = [

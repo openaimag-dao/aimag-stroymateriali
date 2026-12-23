@@ -1,7 +1,7 @@
 import "server-only";
 import { getQuoteDoc, formatDocDate, type QuoteDoc } from "@/lib/documents";
 import { companyTitle } from "@/lib/company-title";
-import { documentEmail, inviteEmail, orderStatusEmail, staffQuoteEmail, staffSpecEmail, type DocEmailInput } from "@/lib/email-templates";
+import { documentEmail, inviteEmail, orderStatusEmail, staffLeadEmail, staffQuoteEmail, staffSpecEmail, type DocEmailInput } from "@/lib/email-templates";
 import { isEmailConfigured, salesNotifyEmails, sendEmail, type Attachment } from "@/lib/email";
 import { pdfFileNames, renderInvoicePdf, renderQuotePdf } from "@/lib/pdf";
 import { getSupabase } from "@/lib/supabase/server";
@@ -88,6 +88,18 @@ export async function notifyStaffAboutSpec(company: { name: string; legal_form: 
       url: `${siteUrl()}/admin/specs`,
       urlLabel: "Разобрать в админке",
     }),
+  ]);
+}
+
+export type Lead = { name: string; phone: string; comment: string; items: { name: string; unit: string; qty: number | null }[] };
+
+export async function notifyStaffAboutLead(lead: Lead): Promise<void> {
+  const email = isEmailConfigured() && salesNotifyEmails.length > 0;
+  const items = lead.items.slice(0, 30).map((i) => (i.qty === null ? i.name : `${i.name} — ${i.qty} ${i.unit}`));
+  const adminUrl = `${siteUrl()}/admin/leads`;
+  await Promise.all([
+    email ? sendEmail(salesNotifyEmails, staffLeadEmail({ ...lead, items, adminUrl })) : null,
+    sendTelegram({ title: "Заявка на звонок", lines: [`${lead.name}, +${lead.phone}`, lead.comment, ...items], url: adminUrl }),
   ]);
 }
 
