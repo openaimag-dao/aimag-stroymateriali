@@ -3,7 +3,7 @@ export const categoryPhotos: Record<string, { author: string | null; license: st
   "electro": { author: "Petar Milošević", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://en.wikipedia.org/wiki/File:Electric_guide_3\u00d72.5_mm.jpg" },
   "dry-mixes": { author: null, license: "Pexels License", licenseUrl: "https://www.pexels.com/license/", source: "https://www.pexels.com/photo/29519165/" },
   "insulation": { author: "Erik Mclean", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/", source: "https://www.pexels.com/photo/6124239/" },
-  "metal": { author: "W.carter", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://en.wikipedia.org/wiki/File:A_bunch_of_rebar.jpg" },
+  "metal": { author: "Thiago Giardini", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/", source: "https://www.pexels.com/photo/5623179/" },
   "pipes": { author: "Sergei Starostin", license: "Pexels License", licenseUrl: "https://www.pexels.com/license/", source: "https://www.pexels.com/photo/29301874/" },
   "roofing": { author: "Wikideas1", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", source: "https://en.wikipedia.org/wiki/File:Standing_seam_metal_roof_3.jpg" },
   "facade": { author: null, license: "Общественное достояние", licenseUrl: null, source: "https://en.wikipedia.org/wiki/File:Vinyl_siding.jpg" },
