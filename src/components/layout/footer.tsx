@@ -22,6 +22,7 @@ export function Footer() {
           <Link href="/catalog">Каталог</Link>
           <Link href="/about">О компании и отзывы</Link>
           <Link href="/calc">Калькуляторы</Link>
+          <Link href="/articles">Статьи</Link>
           <Link href="/spec">Загрузить спецификацию</Link>
           <Link href="/account">Кабинет компании</Link>
         </nav>

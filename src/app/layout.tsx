@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { WebAnalytics } from "@/components/layout/web-analytics";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { siteConfig, siteUrl } from "@/config/site";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
           <Footer />
           <WhatsAppButton />
+          <WebAnalytics />
         </CartProvider>
       </body>
     </html>
