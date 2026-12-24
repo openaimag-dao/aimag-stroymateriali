@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { categories as staticCategories, siteUrl } from "@/config/site";
+import { articles } from "@/lib/articles";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 export const revalidate = 3600;
@@ -44,6 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/legal/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${siteUrl}/legal/delivery`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
   ];
+  pages.push({ url: `${siteUrl}/articles`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+  for (const a of articles) {
+    pages.push({ url: `${siteUrl}/articles/${a.slug}`, lastModified: new Date(a.updated), changeFrequency: "monthly", priority: 0.6 });
+  }
   for (const slug of await categorySlugs()) {
     pages.push({ url: `${siteUrl}/catalog/${slug}`, lastModified: now, changeFrequency: "daily", priority: 0.8 });
   }
