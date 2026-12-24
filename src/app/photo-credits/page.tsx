@@ -10,7 +10,7 @@ export default function PhotoCreditsPage() {
     <div className="container py-8">
       <h1 className="mb-3 font-display text-[34px] font-semibold tracking-tight">Авторы фотографий</h1>
       <p className="mb-6 max-w-2xl text-sm text-muted-foreground">
-        Фото разделов и фото с пометкой «для примера» показывают вид материалов, а не конкретный товар. Взяты из Wikimedia, кадрированы и уменьшены.
+        Фото разделов и фото с пометкой «для примера» показывают вид материалов, а не конкретный товар. Взяты из Wikimedia и Pexels, кадрированы и уменьшены.
       </p>
       <ul className="flex flex-col gap-2 text-[15px]">
         {categories.map((c) => {
