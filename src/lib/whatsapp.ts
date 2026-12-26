@@ -23,3 +23,11 @@ export function cartMessage(items: WaCartItem[], delivery?: string): string {
     .filter(Boolean)
     .join("\n");
 }
+
+export type Tier = { minQty: number; priceKzt: number };
+
+/** Заказ одной позиции с карточки: количество и цена с учётом оптового уровня. */
+export function itemOrderMessage(item: WaCartItem, tiers: Tier[], url: string): string {
+  const price = tiers.filter((t) => item.qty >= t.minQty).reduce((p, t) => Math.min(p, t.priceKzt), item.priceKzt);
+  return `${cartMessage([{ ...item, priceKzt: price }])}\n${url}`;
+}

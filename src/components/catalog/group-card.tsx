@@ -137,7 +137,7 @@ export function GroupCard({ group, attrs }: Props) {
             ) : sku.priceKzt === null ? (
               <Link href="/login" className="btn-signal">Войти и узнать цену</Link>
             ) : (
-              <AddToCart key={sku.id} productId={sku.id} name={sku.name} unit={sku.unit} priceKzt={sku.priceKzt} />
+              <AddToCart key={sku.id} productId={sku.id} name={sku.name} unit={sku.unit} priceKzt={sku.priceKzt} tiers={sku.tiers} />
             )}
           </div>
         </>

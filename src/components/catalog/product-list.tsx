@@ -76,7 +76,7 @@ export function ProductList({ result }: { result: CatalogResult }) {
                     </span>
                   )}
                 </div>
-                <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.price_kzt} />
+                <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.price_kzt} tiers={p.price_tiers.map((t) => ({ minQty: t.min_qty, priceKzt: t.price_kzt }))} />
               </>
             )}
           </article>
