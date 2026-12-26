@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { useCart } from "./cart-provider";
+import { itemOrderMessage, waLink, type Tier } from "@/lib/whatsapp";
+import { siteUrl } from "@/config/site";
 
-type Props = { productId: string; name: string; unit: string; priceKzt: number; defaultQty?: number };
+type Props = { productId: string; name: string; unit: string; priceKzt: number; defaultQty?: number; tiers?: Tier[] };
 
-export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1 }: Props) {
+export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tiers = [] }: Props) {
   const { add } = useCart();
   const [qty, setQty] = useState(defaultQty);
   const [added, setAdded] = useState(false);
@@ -43,6 +45,14 @@ export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1 }: P
           "В корзину"
         )}
       </button>
+      <a
+        href={waLink(itemOrderMessage({ name, unit, qty, priceKzt }, tiers, `${siteUrl}/product/${productId}`))}
+        target="_blank"
+        rel="noopener"
+        className="btn-outline whitespace-nowrap"
+      >
+        Заказать в WhatsApp
+      </a>
     </div>
   );
 }

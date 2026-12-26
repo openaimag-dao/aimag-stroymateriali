@@ -11,7 +11,6 @@ import { AddToCart } from "@/components/cart/add-to-cart";
 import { getProductImages } from "@/lib/product-images";
 import { isSamplePhoto, productImageUrl } from "@/lib/product-art";
 import { ProductImage } from "@/components/catalog/product-image";
-import { waLink } from "@/lib/whatsapp";
 import { getRelated } from "@/lib/related";
 import { breadcrumbJsonLd, clip, jsonLdHtml, openGraphFor } from "@/lib/seo";
 
@@ -139,17 +138,7 @@ export default async function ProductPage({ params }: Props) {
               <LeadForm items={[{ productId: p.id }]} title="Или перезвоним сами" hint="Напишите количество в комментарии — посчитаем цену." />
             </>
           ) : (
-            <>
-              <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.priceKzt} />
-              <a
-                href={waLink(`Здравствуйте! Интересует: ${p.name} (${formatTenge(p.priceKzt)}/${p.unit}). ${siteUrl}/product/${p.id}`)}
-                target="_blank"
-                rel="noopener"
-                className="btn-outline"
-              >
-                Спросить в WhatsApp
-              </a>
-            </>
+            <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.priceKzt} tiers={p.tiers} />
           )}
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             КП и счёт на вашу компанию — после входа по БИН. Персональная скидка и оптовая цена применяются в КП автоматически.
