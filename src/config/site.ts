@@ -17,7 +17,7 @@ export const siteConfig = {
   legal: {
     seller: "ИП Bereke",
     sellerCity: "г. Шымкент",
-    updated: "2026-12-24",
+    updated: "2026-12-26",
   },
 };
 
