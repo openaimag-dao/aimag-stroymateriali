@@ -6,6 +6,7 @@ import { ProductList } from "@/components/catalog/product-list";
 import { CategoryIcon } from "@/components/catalog/category-icon";
 import { CategoryPhoto } from "@/components/catalog/category-photo";
 import { waLink } from "@/lib/whatsapp";
+import { logSearch } from "@/lib/search-log";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
   const { q } = await searchParams;
@@ -25,6 +26,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
   if (q) {
     const result = await listProducts({ q });
+    if (result.status === "ok") await logSearch(q, result.products.length);
     return (
       <div className="container py-8">
         <h1 className="mb-6 font-display text-3xl font-semibold">Поиск: «{q}»</h1>
