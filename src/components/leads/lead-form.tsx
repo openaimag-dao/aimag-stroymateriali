@@ -9,14 +9,16 @@ export function LeadForm({
   items,
   title = "Перезвоним и посчитаем",
   hint = "Без регистрации: оставьте имя и телефон.",
+  defaultComment = "",
 }: {
   items: { productId: string; qty?: number }[];
   title?: string;
   hint?: string;
+  defaultComment?: string;
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [comment, setComment] = useState("");
+  const [comment, setComment] = useState(defaultComment);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, startTransition] = useTransition();
