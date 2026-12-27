@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { categories } from "@/config/site";
+import { getCatalogMenu } from "@/lib/catalog-menu";
 import { listProducts } from "@/lib/catalog";
 import { ProductList } from "@/components/catalog/product-list";
 import { CategoryIcon } from "@/components/catalog/category-icon";
@@ -52,23 +52,37 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     );
   }
 
+  const menu = await getCatalogMenu();
+
   return (
     <div className="container py-8">
       <h1 className="mb-6 font-display text-[34px] font-semibold tracking-tight">Каталог</h1>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-        {categories.map((c) => (
-          <Link key={c.slug} href={`/catalog/${c.slug}`} className="card flex flex-col overflow-hidden hover:border-signal">
-            <CategoryPhoto slug={c.slug} />
-            <span className="flex items-center gap-4 p-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-signal-50">
-              <CategoryIcon name={c.icon} className="h-[26px] w-[26px] text-signal-800" />
-            </span>
-            <span className="flex flex-col gap-1">
-              <span className="text-[17px] font-semibold">{c.name}</span>
-              <span className="text-[13px] text-muted-foreground">{c.items}</span>
-            </span>
-            </span>
-          </Link>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-4">
+        {menu.map((c) => (
+          <div key={c.slug} className="card flex flex-col overflow-hidden">
+            <Link href={`/catalog/${c.slug}`} className="group flex flex-col">
+              <CategoryPhoto slug={c.slug} />
+              <span className="flex items-center gap-4 px-5 pb-2 pt-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-signal-50">
+                  <CategoryIcon name={c.icon} className="h-[26px] w-[26px] text-signal-800" />
+                </span>
+                <span className="text-[17px] font-semibold underline-offset-4 group-hover:underline">{c.name}</span>
+              </span>
+            </Link>
+            {c.links.length > 0 ? (
+              <ul className="flex flex-wrap gap-2 px-5 pb-5 pt-2">
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="inline-flex min-h-10 items-center rounded-lg bg-steel-50 px-3 py-1.5 text-sm hover:bg-signal-50">
+                      {l.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-5 pb-5 pt-2 text-sm text-muted-foreground">{c.items}</p>
+            )}
+          </div>
         ))}
       </div>
     </div>
