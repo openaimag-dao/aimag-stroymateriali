@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { useCart } from "./cart-provider";
+import { QtyInput } from "./qty-input";
 import { itemOrderMessage, waLink, type Tier } from "@/lib/whatsapp";
 import { siteUrl } from "@/config/site";
 
 type Props = { productId: string; name: string; unit: string; priceKzt: number; defaultQty?: number; tiers?: Tier[] };
 
 export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tiers = [] }: Props) {
-  const { add } = useCart();
+  const { add, items } = useCart();
+  const inCart = items.find((i) => i.productId === productId);
   const [qty, setQty] = useState(defaultQty);
   const [added, setAdded] = useState(false);
   const inputId = `qty-${productId}`;
@@ -19,15 +22,7 @@ export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tie
       <label htmlFor={inputId} className="text-[13px] text-muted-foreground">
         Кол-во, {unit}
       </label>
-      <input
-        id={inputId}
-        type="number"
-        min={0.01}
-        step="any"
-        value={qty}
-        onChange={(e) => setQty(Math.max(0.01, Math.round((Number(e.target.value) || 1) * 1000) / 1000))}
-        className="field w-24"
-      />
+      <QtyInput id={inputId} value={qty} onChange={setQty} />
       <button
         type="button"
         className="btn-signal whitespace-nowrap"
@@ -53,6 +48,11 @@ export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tie
       >
         Заказать в WhatsApp
       </a>
+      {inCart && (
+        <Link href="/cart" className="w-full text-sm font-semibold underline underline-offset-4">
+          В корзине {inCart.qty.toLocaleString("ru-RU")} {unit} — перейти
+        </Link>
+      )}
     </div>
   );
 }
