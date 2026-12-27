@@ -155,7 +155,7 @@ export default async function ProductPage({ params }: Props) {
             {related.map((r) => (
               <li key={r.id}>
                 <Link href={`/product/${r.id}`} className="card flex h-full flex-col gap-2 p-3 hover:border-signal">
-                  <ProductImage name={r.name} path={r.imagePath} className="aspect-[4/3] w-full rounded-lg" />
+                  <ProductImage name={r.name} path={r.imagePath} className="aspect-[4/3] w-full rounded-lg" sizes="(max-width: 1024px) 45vw, 280px" />
                   <span className="text-[14px] font-semibold leading-snug">{r.name}</span>
                   <span className="mt-auto font-bold tabular-nums">
                     {isOnRequest(r.priceKzt) ? (
