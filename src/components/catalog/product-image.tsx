@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { artColor, artKind, isSamplePhoto, productImageUrl, type ArtKind } from "@/lib/product-art";
 
 const D = "#2c3849"; // steel-800
@@ -38,16 +39,16 @@ const art: Record<ArtKind, (c: string) => ReactNode> = {
   box: () => (<g><path d="M30 32L60 20L90 32V66L60 78L30 66Z" fill={L} stroke={M} strokeWidth="2" /><path d="M30 32L60 44L90 32M60 44V78" fill="none" stroke={M} strokeWidth="2" /><path d="M45 26L75 38V48" fill="none" stroke={Y} strokeWidth="5" /></g>),
 };
 
-type Props = { name: string; path?: string | null; className?: string };
+/** sizes — ширина картинки на экране, чтобы фото для примера грузилось уменьшенным. */
+type Props = { name: string; path?: string | null; className?: string; sizes?: string };
 
 /** Фото товара; пока фото нет — своя иллюстрация по типу товара. */
-export function ProductImage({ name, path, className = "" }: Props) {
+export function ProductImage({ name, path, className = "", sizes = "(max-width: 640px) 100vw, 420px" }: Props) {
   const url = productImageUrl(path);
   if (url && isSamplePhoto(path)) {
     return (
       <span className={`relative block shrink-0 overflow-hidden bg-steel-50 ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        <Image src={url} alt="" fill sizes={sizes} className="object-cover" />
         <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[10px] leading-4 text-white">фото для примера</span>
       </span>
     );

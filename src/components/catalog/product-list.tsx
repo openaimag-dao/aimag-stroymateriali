@@ -39,7 +39,7 @@ export function ProductList({ result }: { result: CatalogResult }) {
         return (
           <article key={p.id} className="card flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-4">
             <Link href={`/product/${p.id}`} tabIndex={-1} aria-hidden="true" className="shrink-0">
-              <ProductImage name={p.name} path={p.image_path} className="h-[72px] w-24 rounded-lg" />
+              <ProductImage name={p.name} path={p.image_path} className="h-[72px] w-24 rounded-lg" sizes="96px" />
             </Link>
             <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1.5">
               <h2 className="text-[17px] font-semibold leading-snug">
