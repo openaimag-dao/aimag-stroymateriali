@@ -69,7 +69,14 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         )}{" "}
         / {category.name}
       </nav>
-      <h1 className="mb-4 font-display text-[34px] font-semibold tracking-tight">{category.name}</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-[34px] font-semibold tracking-tight">{category.name}</h1>
+        {page.status === "ok" && (
+          <a href={`/api/price-list/${category.slug}`} rel="nofollow" className="btn-outline">
+            Скачать прайс (Excel)
+          </a>
+        )}
+      </div>
       {calcBanners[(parent ?? category).slug] && (
         <Link
           href={calcBanners[(parent ?? category).slug].href}
