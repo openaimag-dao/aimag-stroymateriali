@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { FileText, Trash2 } from "lucide-react";
 import { useCart } from "./cart-provider";
+import { QtyInput } from "./qty-input";
 import { LeadForm } from "@/components/leads/lead-form";
 import { nextTier, totals, unitPriceForQty } from "@/lib/pricing";
 import { formatTenge } from "@/lib/money";
@@ -142,15 +143,7 @@ export function CartView({ status }: { status: CheckoutStatus }) {
                   </td>
                   <td className="col-start-1 row-start-2 md:px-3 md:py-4">
                     <label className="flex items-center gap-2">
-                      <span className="sr-only">Количество, {i.unit}</span>
-                      <input
-                        type="number"
-                        min={0.01}
-                        step="any"
-                        value={i.qty}
-                        onChange={(e) => setQty(i.productId, Number(e.target.value) || 1)}
-                        className="field w-24"
-                      />
+                      <QtyInput value={i.qty} onChange={(n) => setQty(i.productId, n)} label={`Количество, ${i.unit}`} />
                       <span className="text-muted-foreground">{i.unit}</span>
                     </label>
                   </td>
