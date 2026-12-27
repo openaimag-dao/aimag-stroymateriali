@@ -6,6 +6,7 @@ import { ProductList } from "@/components/catalog/product-list";
 import { CategoryIcon } from "@/components/catalog/category-icon";
 import { CategoryPhoto } from "@/components/catalog/category-photo";
 import { waLink } from "@/lib/whatsapp";
+import { LeadForm } from "@/components/leads/lead-form";
 import { logSearch } from "@/lib/search-log";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
@@ -38,6 +39,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               <a href={waLink(`Здравствуйте! Ищу: ${q}`)} target="_blank" rel="noopener" className="btn-signal">Спросить в WhatsApp</a>
               <Link href="/spec" className="btn-outline">Загрузить спецификацию</Link>
               <Link href="/catalog" className="btn-outline">Весь каталог</Link>
+            </div>
+            <div className="w-full max-w-[420px]">
+              {/* key: при новом поиске комментарий подставляется заново */}
+              <LeadForm key={q} items={[]} title="Или перезвоним сами" hint="Найдём и посчитаем цену." defaultComment={`Ищу: ${q}`.slice(0, 1000)} />
             </div>
           </div>
         ) : (
