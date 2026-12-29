@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -8,6 +9,10 @@ import { GroupCard } from "@/components/catalog/group-card";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { Pagination } from "@/components/catalog/pagination";
 import { parsePage } from "@/lib/paging";
+import { CategoryIcon } from "@/components/catalog/category-icon";
+import { categories } from "@/config/site";
+import { productImageUrl } from "@/lib/product-art";
+import { typePhotoPath } from "@/lib/type-photo";
 import { breadcrumbJsonLd, categoryDescription, jsonLdHtml, openGraphFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +51,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { category, parent, children, siblings, attrs, groups, loose, looseTotal, pageNo, signedIn } = page;
   const action = `/catalog/${category.slug}`;
   const hasFilters = Object.keys(filters).length > 0;
+  const subsections = parent ? siblings : children;
+  const tiles = children.length > 0;
+  const hasFilterAttrs = attrs.some((a) => a.isFilter && a.options.length > 0);
+  const calc = calcBanners[(parent ?? category).slug];
 
   return (
     <div className="container py-7">
@@ -69,31 +78,27 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         )}{" "}
         / {category.name}
       </nav>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-[34px] font-semibold tracking-tight">{category.name}</h1>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight md:text-[34px]">{category.name}</h1>
         {page.status === "ok" && (
-          <a href={`/api/price-list/${category.slug}`} rel="nofollow" className="btn-outline">
-            Скачать прайс (Excel)
-          </a>
+          <span className="flex flex-wrap gap-x-4 text-sm font-semibold">
+            {calc && (
+              <Link href={calc.href} title={calc.text} className="text-signal-800 underline underline-offset-4">
+                {calc.title} →
+              </Link>
+            )}
+            <a href={`/api/price-list/${category.slug}`} rel="nofollow" className="underline underline-offset-4">
+              Скачать прайс (Excel)
+            </a>
+          </span>
         )}
       </div>
-      {calcBanners[(parent ?? category).slug] && (
-        <Link
-          href={calcBanners[(parent ?? category).slug].href}
-          className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-signal/40 bg-signal/10 px-5 py-4 hover:border-signal"
-        >
-          <span>
-            <b className="font-semibold">{calcBanners[(parent ?? category).slug].title}</b>
-            <span className="text-steel-500"> — {calcBanners[(parent ?? category).slug].text}</span>
-          </span>
-          <span className="font-semibold text-signal-800">Рассчитать →</span>
-        </Link>
-      )}
 
-      {(children.length > 0 || parent) && (
-        <nav aria-label={`Разделы: ${(parent ?? category).name}`} className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:p-0">
+      {/* телефон и планшет: подразделы лентой; на широком экране они в колонке слева */}
+      {subsections.length > 0 && !(tiles && !parent) && (
+        <nav aria-label={`Разделы: ${(parent ?? category).name}`} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:p-0 lg:hidden">
           <SubLink href={`/catalog/${(parent ?? category).slug}`} active={!parent}>Все</SubLink>
-          {(parent ? siblings : children).map((c) => (
+          {subsections.map((c) => (
             <SubLink key={c.slug} href={`/catalog/${c.slug}`} active={c.slug === category.slug}>
               {c.name}
             </SubLink>
@@ -107,18 +112,35 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       {page.status === "error" && <Notice title="Не удалось загрузить раздел">Обновите страницу или напишите нам в WhatsApp — пришлём цены.</Notice>}
 
       {page.status === "ok" && (
-        <div className="flex flex-wrap items-start gap-6">
-          {attrs.some((a) => a.isFilter) && (
-            <aside className="max-w-full flex-[1_1_260px]">
-              <CatalogFilters action={action} attrs={attrs} filters={filters} />
+        <div className="flex flex-col items-start gap-5 lg:flex-row">
+          {(subsections.length > 0 || hasFilterAttrs) && (
+            <aside className={`w-full shrink-0 flex-col gap-4 lg:flex lg:w-[248px] ${hasFilterAttrs ? "flex" : "hidden"}`}>
+              {subsections.length > 0 && (
+                <nav aria-label={`Подразделы: ${(parent ?? category).name}`} className="card hidden flex-col p-2 text-[15px] lg:flex">
+                  <SideLink href={`/catalog/${(parent ?? category).slug}`} active={!parent}>Все: {(parent ?? category).name}</SideLink>
+                  {subsections.map((c) => (
+                    <SideLink key={c.slug} href={`/catalog/${c.slug}`} active={c.slug === category.slug}>
+                      {c.name}
+                    </SideLink>
+                  ))}
+                </nav>
+              )}
+              {hasFilterAttrs && <CatalogFilters action={action} attrs={attrs} filters={filters} />}
             </aside>
           )}
-          <section aria-label="Товары" className="flex min-w-0 flex-[999_1_640px] flex-col gap-4">
-            {!signedIn && (
-              <p className="rounded-lg bg-signal-50 p-4 text-[15px]">
-                Цены с НДС для всех. Чтобы получить КП и счёт на свою компанию — войдите по БИН.{" "}
-                <Link href={`/login?next=${encodeURIComponent(action)}`} className="font-semibold underline">Войти по БИН</Link>
-              </p>
+          <section aria-label="Товары" className="flex w-full min-w-0 flex-1 flex-col gap-4">
+            {/* верхний раздел: сначала выбрать отдел */}
+            {tiles && !parent && pageNo === 1 && !hasFilters && (
+              <ul aria-label="Выберите отдел" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+                {children.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={`/catalog/${c.slug}`} className="card flex h-full flex-col gap-2 p-2.5 hover:border-signal">
+                      <SectionThumb slug={c.slug} parent={category.slug} />
+                      <span className="text-[14px] font-semibold leading-snug">{c.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
             {looseTotal > PAGE_SIZE && (
               <p className="text-sm text-muted-foreground">
@@ -140,7 +162,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             ) : (
               <>
                 {/* группы с вариантами — только на первой странице */}
-                <div className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,420px),1fr))] gap-4 ${pageNo > 1 ? "hidden" : ""}`}>
+                <div className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] items-start gap-3 ${pageNo > 1 ? "hidden" : ""}`}>
                   {groups.map((g) => (
                     <GroupCard key={g.id} group={g} attrs={attrs} signedIn={signedIn} />
                   ))}
@@ -149,10 +171,59 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 <Pagination base={action} page={pageNo} pages={Math.ceil(looseTotal / PAGE_SIZE)} />
               </>
             )}
+            {!signedIn && (
+              <p className="rounded-lg bg-signal-50 p-4 text-[15px]">
+                Цены с НДС для всех. Чтобы получить КП и счёт на свою компанию — войдите по БИН.{" "}
+                <Link href={`/login?next=${encodeURIComponent(action)}`} className="font-semibold underline">Войти по БИН</Link>
+              </p>
+            )}
           </section>
         </div>
       )}
     </div>
+  );
+}
+
+/** Фото для плиток отделов там, где по типу товара его не подобрать. */
+const tilePhotos: Record<string, string> = {
+  "roof-fasteners": "screw",
+  "el-other": "extension",
+  "power-tools": "grinder",
+  "hand-tools": "hammer",
+  "construction-equipment": "scaffold",
+  "tool-consumables": "drill-bit",
+  "screws": "screw",
+  "anchors": "anchor",
+  "paints-primers": "paint",
+  "foam-sealants": "foam",
+  "gloves": "gloves",
+  "pe-pipes": "pe-pipe",
+};
+
+/** Картинка отдела: фото по типу товара, а если своего нет — значок раздела (не повторяем одно фото). */
+function SectionThumb({ slug, parent }: { slug: string; parent: string }) {
+  const path = tilePhotos[slug] ? `type:${tilePhotos[slug]}` : typePhotoPath("", slug, parent);
+  const url = path?.startsWith("type:") ? productImageUrl(path) : null;
+  return (
+    <span className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-lg bg-steel-50">
+      {url ? (
+        <Image src={url} alt="" fill sizes="(max-width: 640px) 45vw, 240px" className="object-cover" />
+      ) : (
+        <CategoryIcon name={categories.find((c) => c.slug === parent)?.icon ?? "Layers"} className="h-8 w-8 text-steel-400" />
+      )}
+    </span>
+  );
+}
+
+function SideLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`flex min-h-10 items-center rounded-lg px-3 py-1.5 leading-snug ${active ? "bg-steel-900 font-semibold text-white" : "hover:bg-steel-50"}`}
+    >
+      {children}
+    </Link>
   );
 }
 
