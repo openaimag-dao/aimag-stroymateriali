@@ -28,12 +28,15 @@ export function GroupCard({ group, attrs }: Props) {
   );
 
   return (
-    <article id={`g-${group.id}`} className="card flex scroll-mt-4 flex-col gap-4 p-5 target:ring-2 target:ring-signal">
-      {sku && <ProductImage name={sku.name} path={sku.imagePath} className="h-32 w-full rounded-lg md:h-44" />}
-      <header className="flex flex-col gap-1">
-        <span className="text-[13px] text-muted-foreground">{group.categoryName}</span>
-        <h2 className="text-lg font-semibold leading-snug">{group.name}</h2>
-        {group.description && <p className="text-sm leading-relaxed text-steel-500">{group.description}</p>}
+    <article id={`g-${group.id}`} className="card flex scroll-mt-4 flex-col gap-3 p-4 target:ring-2 target:ring-signal">
+      {/* фото небольшое: в одной группе оно часто одинаковое, а выбирают по названию, размеру и цене */}
+      <header className="flex gap-3">
+        {sku && <ProductImage name={sku.name} path={sku.imagePath} className="h-[72px] w-24 shrink-0 rounded-lg" sizes="96px" />}
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-[13px] text-muted-foreground">{group.categoryName}</span>
+          <h2 className="text-[17px] font-semibold leading-snug">{group.name}</h2>
+          {group.description && <p className="line-clamp-2 text-sm leading-relaxed text-steel-500">{group.description}</p>}
+        </div>
       </header>
 
       {!sku ? (
@@ -84,7 +87,7 @@ export function GroupCard({ group, attrs }: Props) {
                         type="button"
                         onClick={choose}
                         aria-pressed={active}
-                        className={`min-h-11 rounded-lg px-3.5 text-sm font-medium transition ${
+                        className={`min-h-10 rounded-lg px-3 text-sm font-medium transition ${
                           active ? "bg-steel-900 text-white" : "border border-input bg-white text-foreground hover:border-steel-400"
                         } ${compatible || active ? "" : "text-muted-foreground opacity-60"}`}
                       >

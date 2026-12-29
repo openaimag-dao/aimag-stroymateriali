@@ -19,9 +19,39 @@ export function CatalogMenu({ sections }: { sections: MenuSection[] }) {
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(0);
-  const close = () => setOpen(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // меню, открытое наведением, не забирает фокус и не блокирует прокрутку
+  const [byHover, setByHover] = useState(false);
+  const cancel = () => {
+    if (timer.current) clearTimeout(timer.current);
+  };
+  const show = (hover: boolean) => {
+    // меню открывается сразу под кнопкой и поиском, где бы ни была прокручена страница
+    setTop(Math.max((buttonRef.current?.getBoundingClientRect().bottom ?? 0) + 4, 0));
+    setByHover(hover);
+    setOpen(true);
+  };
+  // наведение мышью (на телефоне не срабатывает); задержки, чтобы меню не мигало при проходе курсора мимо
+  const enter = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    cancel();
+    if (!open) timer.current = setTimeout(() => show(true), 120);
+  };
+  const leave = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    cancel();
+    timer.current = setTimeout(() => setOpen(false), 300);
+  };
+  const close = () => {
+    cancel();
+    setOpen(false);
+  };
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    cancel();
+    setOpen(false);
+  }, [pathname]);
+  useEffect(() => cancel, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -30,14 +60,14 @@ export function CatalogMenu({ sections }: { sections: MenuSection[] }) {
       buttonRef.current?.focus();
     };
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!byHover) document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
-    panelRef.current?.focus();
+    if (!byHover) panelRef.current?.focus();
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, byHover]);
 
   const current = sections.find((s) => s.slug === active) ?? sections[0];
 
@@ -49,11 +79,14 @@ export function CatalogMenu({ sections }: { sections: MenuSection[] }) {
         role="button"
         aria-expanded={open}
         aria-controls="catalog-menu"
+        onPointerEnter={enter}
+        onPointerLeave={leave}
         onClick={(e) => {
           e.preventDefault();
-          // меню открывается сразу под кнопкой и поиском, где бы ни была прокручена страница
-          setTop(Math.max(e.currentTarget.getBoundingClientRect().bottom + 10, 0));
-          setOpen((v) => !v);
+          cancel();
+          // щелчок по уже открытому наведением меню закрепляет его, а не закрывает
+          if (open && !byHover) setOpen(false);
+          else show(false);
         }}
         className="btn-dark shrink-0 gap-2 px-3.5"
       >
@@ -63,11 +96,13 @@ export function CatalogMenu({ sections }: { sections: MenuSection[] }) {
 
       {open && (
         <div className="fixed inset-x-0 bottom-0 z-50" style={{ top }}>
-          <button type="button" tabIndex={-1} aria-label="Закрыть меню" onClick={close} className="absolute inset-0 h-full w-full cursor-default bg-steel-900/40" />
+          <button type="button" tabIndex={-1} aria-label="Закрыть меню" onClick={close} onPointerEnter={leave} className="absolute inset-0 h-full w-full cursor-default bg-steel-900/40" />
           <div
             id="catalog-menu"
             ref={panelRef}
             tabIndex={-1}
+            onPointerEnter={cancel}
+            onPointerLeave={leave}
             className="relative mx-auto flex h-full max-w-[1280px] overflow-hidden bg-white outline-none md:h-auto md:max-h-full md:rounded-b-xl md:shadow-xl"
           >
             {/* телефон: список с раскрытием */}
