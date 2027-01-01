@@ -201,7 +201,7 @@ export function CartView({ status }: { status: CheckoutStatus }) {
         </section>
       </div>
 
-      <aside ref={totalRef} id="total" aria-labelledby="sum-h" className="card flex min-w-0 flex-[1_1_340px] flex-col gap-4 p-6">
+      <aside ref={totalRef} id="total" aria-labelledby="sum-h" className="card scroll-mt-24 flex min-w-0 flex-[1_1_340px] flex-col gap-4 p-6">
         <h2 id="sum-h" className="text-[19px] font-semibold">Итого</h2>
         <dl className="flex flex-col gap-2.5 text-[15px] tabular-nums">
           <Row label="Товары без НДС" value={formatTenge(t.netKzt)} />

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getSupabase } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 import { waLink } from "@/lib/whatsapp";
+import { LeadForm } from "@/components/leads/lead-form";
 import { SpecUploadForm } from "@/components/spec/spec-upload-form";
 
 export const metadata: Metadata = {
@@ -44,13 +45,19 @@ export default async function SpecPage() {
       {user ? (
         <SpecUploadForm />
       ) : (
-        <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
-          <p className="text-steel-500">Чтобы КП пришло на реквизиты вашей компании, войдите по email и БИН.</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/login?next=/spec" className="btn-signal">Войти по БИН</Link>
-            <a href={waLink("Здравствуйте! Пришлю спецификацию, посчитайте, пожалуйста.")} target="_blank" rel="noopener" className="btn-outline">
-              Без входа: прислать в WhatsApp
-            </a>
+        <div className="flex max-w-[760px] flex-col gap-4">
+          <div className="card flex flex-col gap-4 p-6">
+            <h2 className="text-[19px] font-semibold">Есть файл? Войдите и загрузите</h2>
+            <p className="text-steel-500">Excel, PDF, Word или фото. КП придёт на реквизиты вашей компании.</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/login?next=/spec" className="btn-signal">Войти по БИН</Link>
+              <a href={waLink("Здравствуйте! Пришлю спецификацию, посчитайте, пожалуйста.")} target="_blank" rel="noopener" className="btn-outline">
+                Без входа: прислать в WhatsApp
+              </a>
+            </div>
+          </div>
+          <div className="card p-2">
+            <LeadForm items={[]} list title="Или напишите список — перезвоним" hint="Без регистрации. Найдём позиции и назовём цену." />
           </div>
         </div>
       )}
