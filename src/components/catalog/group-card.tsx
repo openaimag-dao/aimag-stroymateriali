@@ -28,7 +28,7 @@ export function GroupCard({ group, attrs }: Props) {
   );
 
   return (
-    <article id={`g-${group.id}`} className="card flex scroll-mt-4 flex-col gap-3 p-4 target:ring-2 target:ring-signal">
+    <article id={`g-${group.id}`} className="card flex scroll-mt-24 flex-col gap-3 p-4 target:ring-2 target:ring-signal">
       {/* фото небольшое: в одной группе оно часто одинаковое, а выбирают по названию, размеру и цене */}
       <header className="flex gap-3">
         {sku && <ProductImage name={sku.name} path={sku.imagePath} className="h-[72px] w-24 shrink-0 rounded-lg" sizes="96px" />}

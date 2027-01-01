@@ -88,10 +88,10 @@ export function CatalogMenu({ sections }: { sections: MenuSection[] }) {
           if (open && !byHover) setOpen(false);
           else show(false);
         }}
-        className="btn-dark shrink-0 gap-2 px-3.5"
+        className="btn-dark shrink-0 gap-2 px-3 sm:px-3.5"
       >
         {open ? <X className="h-[18px] w-[18px]" aria-hidden="true" /> : <Menu className="h-[18px] w-[18px]" aria-hidden="true" />}
-        Каталог
+        <span className="sr-only sm:not-sr-only">Каталог</span>
       </Link>
 
       {open && (

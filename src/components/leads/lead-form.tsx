@@ -10,11 +10,13 @@ export function LeadForm({
   title = "Перезвоним и посчитаем",
   hint = "Без регистрации: оставьте имя и телефон.",
   defaultComment = "",
+  list = false,
 }: {
   items: { productId: string; qty?: number }[];
   title?: string;
   hint?: string;
   defaultComment?: string;
+  list?: boolean; // комментарий — это список материалов: поле в несколько строк
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -48,7 +50,11 @@ export function LeadForm({
       <p className="text-[13px] text-muted-foreground">{hint}</p>
       <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={80} autoComplete="name" aria-label="Имя" placeholder="Имя" className="field" />
       <input value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={30} type="tel" autoComplete="tel" aria-label="Телефон" placeholder="+7 701 234 56 78" className="field" />
-      <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} aria-label="Комментарий" placeholder="Что и сколько нужно (необязательно)" className="field" />
+      {list ? (
+        <textarea value={comment} onChange={(e) => setComment(e.target.value)} required maxLength={1000} rows={5} aria-label="Список материалов" placeholder={"Что и сколько нужно, например:\nкабель ВВГнг 3х2,5 — 200 м\nцемент М500 — 50 мешков"} className="field h-auto py-2" />
+      ) : (
+        <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} aria-label="Комментарий" placeholder="Что и сколько нужно (необязательно)" className="field" />
+      )}
       <button disabled={pending} className="btn-signal h-12">{pending ? "Отправляем…" : "Жду звонка"}</button>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <p className="text-[12px] leading-snug text-muted-foreground">
