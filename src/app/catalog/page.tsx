@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getCatalogMenu } from "@/lib/catalog-menu";
 import { listProducts } from "@/lib/catalog";
 import { ProductList } from "@/components/catalog/product-list";
+import { SearchResults } from "@/components/catalog/search-results";
 import { CategoryIcon } from "@/components/catalog/category-icon";
 import { CategoryPhoto } from "@/components/catalog/category-photo";
 import { waLink } from "@/lib/whatsapp";
@@ -46,7 +47,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
             </div>
           </div>
         ) : (
-          <ProductList result={result} />
+          result.status === "ok" ? <SearchResults key={q} products={result.products} /> : <ProductList result={result} />
         )}
       </div>
     );
