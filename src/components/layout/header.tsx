@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Phone, Search } from "lucide-react";
+import { Phone } from "lucide-react";
 import { Logo } from "./logo";
+import { SearchBox } from "./search-box";
 import { CartLink } from "@/components/cart/cart-link";
 import { CatalogMenu } from "./catalog-menu";
 import { getCatalogMenu } from "@/lib/catalog-menu";
@@ -33,21 +34,7 @@ export async function Header() {
         </div>
         <div className="order-last flex min-w-0 flex-[1_1_100%] items-center gap-2.5 md:order-none md:flex-[1_1_300px]">
         <CatalogMenu sections={menu} />
-        <form action="/catalog" role="search" className="flex min-w-0 flex-1">
-          <label htmlFor="q" className="sr-only">
-            Поиск по каталогу
-          </label>
-          <input
-            id="q"
-            name="q"
-            type="search"
-            placeholder="Кабель ВВГ, минвата, профлист…"
-            className="field rounded-r-none border-r-0"
-          />
-          <button type="submit" aria-label="Найти" className="flex h-11 w-[52px] items-center justify-center rounded-r-lg bg-steel-900 text-white">
-            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
-        </form>
+        <SearchBox />
         </div>
         <nav aria-label="Основное меню" className="order-last -mx-1 flex w-full items-center gap-x-5 overflow-x-auto whitespace-nowrap px-1 py-1 text-[15px] font-medium md:order-none md:mx-0 md:w-auto md:flex-wrap md:gap-y-1.5 md:overflow-visible md:p-0">
           <Link href="/spec" className="hover:text-signal-800">Спецификация</Link>

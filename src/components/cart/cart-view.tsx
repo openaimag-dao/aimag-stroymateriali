@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { FileText, Trash2 } from "lucide-react";
 import { useCart } from "./cart-provider";
 import { QtyInput } from "./qty-input";
+import { StickyBar } from "@/components/layout/sticky-bar";
 import { LeadForm } from "@/components/leads/lead-form";
 import { nextTier, totals, unitPriceForQty } from "@/lib/pricing";
 import { formatTenge } from "@/lib/money";
@@ -25,6 +26,7 @@ const deliveries = [
 export function CartView({ status }: { status: CheckoutStatus }) {
   const { items, setQty, remove, clear } = useCart();
   const router = useRouter();
+  const totalRef = useRef<HTMLElement>(null);
   const [delivery, setDelivery] = useState<(typeof deliveries)[number]["id"]>("pickup");
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
@@ -199,7 +201,7 @@ export function CartView({ status }: { status: CheckoutStatus }) {
         </section>
       </div>
 
-      <aside aria-labelledby="sum-h" className="card flex min-w-0 flex-[1_1_340px] flex-col gap-4 p-6">
+      <aside ref={totalRef} id="total" aria-labelledby="sum-h" className="card flex min-w-0 flex-[1_1_340px] flex-col gap-4 p-6">
         <h2 id="sum-h" className="text-[19px] font-semibold">Итого</h2>
         <dl className="flex flex-col gap-2.5 text-[15px] tabular-nums">
           <Row label="Товары без НДС" value={formatTenge(t.netKzt)} />
@@ -247,6 +249,13 @@ export function CartView({ status }: { status: CheckoutStatus }) {
           предоплате. Вопросы: <a href={siteConfig.phoneHref} className="font-semibold text-foreground">{siteConfig.phone}</a>
         </p>
       </aside>
+      <StickyBar watch={totalRef}>
+        <span className="flex flex-col">
+          <span className="text-[13px] text-muted-foreground">Итого с НДС</span>
+          <span className="font-bold tabular-nums">{formatTenge(t.totalKzt + (cityCost ?? 0))}</span>
+        </span>
+        <a href="#total" className="btn-signal whitespace-nowrap">Оформить</a>
+      </StickyBar>
     </div>
   );
 }

@@ -33,9 +33,10 @@ export async function Popular() {
         <h2 id="popular-h" className="font-display text-3xl font-semibold tracking-tight">Ходовые позиции</h2>
         <span className="text-sm text-muted-foreground">Цены с НДС</span>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
+      {/* на телефоне — лента вбок, чтобы не растягивать главную */}
+      <div className="-mx-6 flex snap-x scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 md:mx-0 md:grid md:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] md:gap-4 md:overflow-visible md:p-0">
         {rows.map((p) => (
-          <article key={p.id} className="card flex flex-col gap-3 p-4">
+          <article key={p.id} className="card flex w-[78%] shrink-0 snap-start flex-col gap-3 p-4 md:w-auto">
             <Link href={`/product/${p.id}`} className="flex flex-col gap-3">
               <ProductImage name={p.name} path={images.get(p.id)} className="aspect-[2/1] w-full rounded-lg md:aspect-[4/3]" sizes="(max-width: 768px) 45vw, 280px" />
               <h3 className="text-[15px] font-semibold leading-snug">{p.name}</h3>
