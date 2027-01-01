@@ -10,7 +10,7 @@ export function CategoryPhoto({ slug }: { slug: string }) {
       alt=""
       width={640}
       height={360}
-      sizes="(max-width: 640px) 100vw, 400px"
+      sizes="(max-width: 768px) 50vw, 400px"
       className="aspect-video w-full object-cover"
     />
   );

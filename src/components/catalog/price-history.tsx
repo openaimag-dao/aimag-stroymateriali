@@ -9,10 +9,11 @@ const H = 120;
 export function PriceHistory({ points, current, unit, days }: { points: PricePoint[]; current: number; unit: string; days: number }) {
   if (points.length === 0) return null;
   const s = summarize(points, current);
+  if (s.changes === 0) return null; // цена не менялась — показывать нечего
   const chart = stepChart(points, current, new Date(), W, H);
   const since = formatDocDate(points[0].at);
   const trend =
-    s.changes === 0 || s.changePct === null || s.changePct === 0
+    s.changePct === null || s.changePct === 0
       ? { text: `не менялась с ${since}`, cls: "text-steel-600" }
       : s.changePct > 0
         ? { text: `+${s.changePct}% с ${since}`, cls: "text-red-700" }
@@ -24,7 +25,7 @@ export function PriceHistory({ points, current, unit, days }: { points: PricePoi
         <h2 id="price-h" className="text-[17px] font-semibold">Динамика цены за {days} дней</h2>
         <span className={`text-sm font-semibold tabular-nums ${trend.cls}`}>{trend.text}</span>
       </div>
-      {chart && s.changes > 0 && (
+      {chart && (
         <svg
           viewBox={`-4 -4 ${W + 8} ${H + 8}`}
           className="h-auto w-full"

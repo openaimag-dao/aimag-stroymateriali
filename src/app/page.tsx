@@ -47,7 +47,7 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
-      <section className="container flex flex-wrap items-stretch gap-10 py-14 md:py-16">
+      <section className="container flex flex-wrap items-stretch gap-8 py-8 md:gap-10 md:py-16">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col justify-center gap-6">
           <p className="text-sm font-semibold uppercase tracking-[0.08em] text-signal-800">
             Только для ТОО и ИП · вся Республика Казахстан
@@ -108,16 +108,16 @@ export default function HomePage() {
           <h2 id="cat-h" className="font-display text-3xl font-semibold tracking-tight">Категории</h2>
           <Link href="/catalog" className="text-[15px] font-semibold underline-offset-4 hover:underline">Весь каталог →</Link>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] md:gap-4">
           {categories.map((c) => (
             <Link key={c.slug} href={`/catalog/${c.slug}`} className="card flex flex-col overflow-hidden hover:border-signal">
               <CategoryPhoto slug={c.slug} />
-              <span className="flex flex-col gap-3.5 p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-signal-50">
+              <span className="flex flex-col gap-3.5 p-3 md:p-6">
+              <span className="hidden h-12 w-12 items-center justify-center rounded-[10px] bg-signal-50 md:flex">
                 <CategoryIcon name={c.icon} className="h-[26px] w-[26px] text-signal-800" />
               </span>
-              <span className="text-[19px] font-semibold">{c.name}</span>
-              <span className="text-sm leading-relaxed text-muted-foreground">{c.items}</span>
+              <span className="text-[15px] font-semibold leading-snug md:text-[19px]">{c.name}</span>
+              <span className="hidden text-sm leading-relaxed text-muted-foreground md:block">{c.items}</span>
               </span>
             </Link>
           ))}

@@ -138,7 +138,7 @@ export default async function ProductPage({ params }: Props) {
               <LeadForm items={[{ productId: p.id }]} title="Или перезвоним сами" hint="Напишите количество в комментарии — посчитаем цену." />
             </>
           ) : (
-            <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.priceKzt} tiers={p.tiers} />
+            <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.priceKzt} tiers={p.tiers} sticky />
           )}
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             КП и счёт на вашу компанию — после входа по БИН. Персональная скидка и оптовая цена применяются в КП автоматически.
