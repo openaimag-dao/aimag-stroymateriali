@@ -41,10 +41,11 @@ export function ProductList({ result }: { result: CatalogResult }) {
             <Link href={`/product/${p.id}`} tabIndex={-1} aria-hidden="true" className="shrink-0">
               <ProductImage name={p.name} path={p.image_path} className="h-[72px] w-24 rounded-lg" sizes="96px" />
             </Link>
-            <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1.5 md:flex-[1_1_240px]">
-              <h2 className="text-[17px] font-semibold leading-snug">
+            <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1 md:flex-[1_1_240px] md:gap-1.5">
+              <h2 className="text-[15px] font-semibold leading-snug md:text-[17px]">
                 <Link href={`/product/${p.id}`} className="underline-offset-4 hover:underline">{p.name}</Link>
               </h2>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 md:flex-col md:items-start md:gap-1.5">
               <span className="text-[13px] text-muted-foreground">
                 {p.spec ? `${p.spec} · ` : ""}за {p.unit}
               </span>
@@ -55,6 +56,7 @@ export function ProductList({ result }: { result: CatalogResult }) {
                   Под заказ{p.lead_time_days ? ` · ${p.lead_time_days} дн.` : ""}
                 </span>
               )}
+              </span>
             </div>
             {isOnRequest(p.price_kzt) ? (
               <>
@@ -68,15 +70,15 @@ export function ProductList({ result }: { result: CatalogResult }) {
               </>
             ) : (
               <>
-                <div className="flex flex-[0_1_200px] flex-col gap-1">
-                  <span className="text-xl font-bold tabular-nums">{formatTenge(p.price_kzt)}</span>
+                <div className="flex flex-[1_1_100%] flex-col gap-1 md:flex-[0_1_200px]">
+                  <span className="text-lg font-bold tabular-nums md:text-xl">{formatTenge(p.price_kzt)}</span>
                   {tier && (
                     <span className="text-[13px] text-muted-foreground">
                       опт от {tier.min_qty} {p.unit}: <b className="text-foreground">{formatTenge(tier.price_kzt)}</b>
                     </span>
                   )}
                 </div>
-                <AddToCart productId={p.id} name={p.name} unit={p.unit} priceKzt={p.price_kzt} tiers={p.price_tiers.map((t) => ({ minQty: t.min_qty, priceKzt: t.price_kzt }))} />
+                <AddToCart compact productId={p.id} name={p.name} unit={p.unit} priceKzt={p.price_kzt} tiers={p.price_tiers.map((t) => ({ minQty: t.min_qty, priceKzt: t.price_kzt }))} />
               </>
             )}
           </article>

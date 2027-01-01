@@ -10,9 +10,9 @@ import { formatTenge } from "@/lib/money";
 import { itemOrderMessage, waLink, type Tier } from "@/lib/whatsapp";
 import { siteUrl } from "@/config/site";
 
-type Props = { productId: string; name: string; unit: string; priceKzt: number; defaultQty?: number; tiers?: Tier[]; sticky?: boolean };
+type Props = { productId: string; name: string; unit: string; priceKzt: number; defaultQty?: number; tiers?: Tier[]; sticky?: boolean; compact?: boolean };
 
-export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tiers = [], sticky = false }: Props) {
+export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tiers = [], sticky = false, compact = false }: Props) {
   const { add, items } = useCart();
   const inCart = items.find((i) => i.productId === productId);
   const [qty, setQty] = useState(defaultQty);
@@ -28,10 +28,10 @@ export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tie
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      <label htmlFor={inputId} className="text-[13px] text-muted-foreground">
+      <label htmlFor={inputId} className={compact ? "sr-only md:not-sr-only md:text-[13px] md:text-muted-foreground" : "text-[13px] text-muted-foreground"}>
         Кол-во, {unit}
       </label>
-      <QtyInput id={inputId} value={qty} onChange={setQty} />
+      <QtyInput id={inputId} value={qty} onChange={setQty} className={compact ? "field w-20 md:w-24" : undefined} />
       <button ref={buttonRef} type="button" className="btn-signal whitespace-nowrap" onClick={addToCart}>
         {added ? (
           <>
@@ -45,7 +45,8 @@ export function AddToCart({ productId, name, unit, priceKzt, defaultQty = 1, tie
         href={waLink(itemOrderMessage({ name, unit, qty, priceKzt }, tiers, `${siteUrl}/product/${productId}`))}
         target="_blank"
         rel="noopener"
-        className="btn-outline whitespace-nowrap"
+        // в списках на телефоне кнопки нет: она есть на странице товара и плавающая внизу
+        className={compact ? "btn-outline hidden whitespace-nowrap md:inline-flex" : "btn-outline whitespace-nowrap"}
       >
         Заказать в WhatsApp
       </a>
